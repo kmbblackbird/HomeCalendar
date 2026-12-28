@@ -1,0 +1,2829 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>Family Chore &amp; Event Calendar — Mom, Dad, Javi &amp; Zeke</title>
+
+  <script id="firebase-user-config">
+    // Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyBMMQnJhnCSXX5AI7dbh96jJSDIi0UQDBc",
+  authDomain: "home-calendar-f4683.firebaseapp.com",
+  projectId: "home-calendar-f4683",
+  storageBucket: "home-calendar-f4683.firebasestorage.app",
+  messagingSenderId: "51753499018",
+  appId: "1:51753499018:web:9c8f0751f4989f29fcf073"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+    window.CUSTOM_FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+  </script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            javi: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            },
+            zeke: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#1e3a8a',
+            },
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+    .modal-backdrop { animation: fadeIn 0.16s ease-out forwards; }
+    .modal-sheet { animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    @keyframes checkPop {
+      0% { transform: scale(0.82); }
+      55% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    .check-pop { animation: checkPop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 selection:bg-blue-100 dark:selection:bg-blue-900">
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none w-[92vw] max-w-sm"></div>
+
+  <!-- ==================== TOP NAVIGATION HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+
+      <!-- Left: Brand + Sync Status -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="3" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+            <path d="M9 16l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">Family Calendar</h1>
+            <button id="sync-badge" type="button" title="Click to open Cloud Sync settings" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 cursor-pointer">
+              <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              <span id="sync-text">Local Mode • Setup Sync</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Mom &amp; Dad &bull; Javi &amp; Zeke</p>
+        </div>
+      </div>
+
+      <!-- Center: Date Navigation + View Switcher -->
+      <div class="flex flex-wrap items-center justify-between sm:justify-center gap-2 order-3 lg:order-2 w-full lg:w-auto pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-1">
+          <button id="btn-today" type="button" class="px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition">
+            Today
+          </button>
+          <button id="btn-prev" type="button" aria-label="Previous" class="p-1.5 sm:p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button id="btn-next" type="button" aria-label="Next" class="p-1.5 sm:p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <h2 id="current-period-label" class="text-sm sm:text-base font-extrabold text-slate-800 dark:text-slate-100 min-w-[140px] text-center"></h2>
+
+        <!-- View Switcher -->
+        <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700">
+          <button type="button" data-view="month" class="view-btn px-2.5 sm:px-3 py-1 text-xs font-bold rounded-lg transition">Month</button>
+          <button type="button" data-view="week" class="view-btn px-2.5 sm:px-3 py-1 text-xs font-bold rounded-lg transition">Week</button>
+          <button type="button" data-view="day" class="view-btn px-2.5 sm:px-3 py-1 text-xs font-bold rounded-lg transition">Day</button>
+        </div>
+      </div>
+
+      <!-- Right: Theme Toggle, Log, Add, Parent Mode, Settings -->
+      <div class="flex items-center gap-1.5 order-2 lg:order-3">
+        <button id="btn-theme-toggle" type="button" title="Switch Day / Night / Auto Mode (18:00–06:00 Night)" class="flex items-center gap-1.5 px-2.5 py-1.5 sm:py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shadow-xs active:scale-95 transition">
+          <span id="theme-icon" class="w-4 h-4 inline-flex items-center justify-center"></span>
+          <span id="theme-label" class="hidden sm:inline">Auto</span>
+        </button>
+
+        <button id="btn-event-log" type="button" class="hidden items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-200 text-xs font-bold shadow-xs active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+          <span class="hidden sm:inline">Log</span>
+        </button>
+
+        <button id="btn-header-add" type="button" class="hidden items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span class="hidden sm:inline">Add</span>
+        </button>
+
+        <button id="btn-parent-mode" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold shadow-xs active:scale-95 transition">
+          <svg class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0110 0v4"/>
+          </svg>
+          <span id="parent-mode-label">Parent</span>
+        </button>
+
+        <button id="btn-settings" type="button" aria-label="Family Settings" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 active:scale-95 transition">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 flex flex-col gap-4">
+
+    <!-- Filter Bar + Kids Star & Progress Summary -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-stretch">
+
+      <!-- Profile + Type Filters -->
+      <div class="xl:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-2.5 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+        <!-- Family Member Filter -->
+        <div class="flex items-center gap-1 flex-wrap flex-1">
+          <button type="button" data-filter="all" class="filter-btn flex-1 min-w-[60px] flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-xs font-bold transition bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm">
+            <span>All</span>
+          </button>
+          <button type="button" data-filter="javi" class="filter-btn flex-1 min-w-[70px] flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-xs font-bold transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-javi-50 dark:hover:bg-javi-900/40">
+            <span class="w-5 h-5 inline-flex items-center justify-center shrink-0" id="filter-javi-icon"></span>
+            <span>Javi</span>
+          </button>
+          <button type="button" data-filter="zeke" class="filter-btn flex-1 min-w-[70px] flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-xs font-bold transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-zeke-50 dark:hover:bg-zeke-900/40">
+            <span class="w-5 h-5 inline-flex items-center justify-center shrink-0" id="filter-zeke-icon"></span>
+            <span>Zeke</span>
+          </button>
+          <button type="button" data-filter="mom" class="filter-btn flex-1 min-w-[62px] flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-xs font-bold transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-pink-50 dark:hover:bg-pink-900/30">
+            <span>👩 Mom</span>
+          </button>
+          <button type="button" data-filter="dad" class="filter-btn flex-1 min-w-[62px] flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-xs font-bold transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-sky-50 dark:hover:bg-sky-900/30">
+            <span>👨 Dad</span>
+          </button>
+        </div>
+
+        <!-- Type Filter -->
+        <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 shrink-0 justify-center">
+          <button type="button" data-type="all" class="type-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition">All</button>
+          <button type="button" data-type="chore" class="type-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 transition">Chores</button>
+          <button type="button" data-type="event" class="type-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 transition">Events</button>
+        </div>
+      </div>
+
+      <!-- Javi & Zeke Progress Cards -->
+      <div class="xl:col-span-5 grid grid-cols-2 gap-3">
+        <!-- Javi Stats -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-javi-200 dark:border-javi-900 p-3 shadow-sm flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-javi-50 dark:bg-javi-950/60 border border-javi-200 dark:border-javi-800 flex items-center justify-center shrink-0" id="card-javi-icon"></div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">Javi</span>
+              <span class="inline-flex items-center gap-0.5 text-xs sm:text-sm font-extrabold text-javi-600 dark:text-javi-400">
+                <span>⭐</span><span id="javi-period-stars">0</span>
+              </span>
+            </div>
+            <div class="mt-1.5 w-full h-2 bg-javi-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="javi-period-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p id="javi-period-text" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400 truncate">0 of 0 chores</p>
+          </div>
+        </div>
+
+        <!-- Zeke Stats -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-zeke-200 dark:border-zeke-900 p-3 shadow-sm flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-zeke-50 dark:bg-zeke-950/60 border border-zeke-200 dark:border-zeke-800 flex items-center justify-center shrink-0" id="card-zeke-icon"></div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">Zeke</span>
+              <span class="inline-flex items-center gap-0.5 text-xs sm:text-sm font-extrabold text-amber-500">
+                <span>⭐</span><span id="zeke-period-stars">0</span>
+              </span>
+            </div>
+            <div class="mt-1.5 w-full h-2 bg-zeke-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="zeke-period-bar" class="h-full bg-gradient-to-r from-blue-500 to-amber-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p id="zeke-period-text" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400 truncate">0 of 0 chores</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Parent Mode Active Banner -->
+    <div id="parent-banner" class="hidden bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-xs sm:text-sm text-indigo-900 dark:text-indigo-200">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white font-bold text-xs" id="parent-avatar">M</span>
+        <span><strong>Parent Mode (<span id="active-parent-name">Mom</span>):</strong> Add, edit, or delete Chores &amp; Events, or view the Activity Log.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-switch-parent" type="button" class="text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:underline">Switch to Dad</button>
+        <button id="btn-exit-parent" type="button" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 text-xs font-bold text-indigo-700 dark:text-indigo-200 hover:bg-indigo-100 dark:hover:bg-slate-700 transition">Lock</button>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 1: MONTHLY VIEW ==================== -->
+    <section id="month-view-container" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+      <div class="grid grid-cols-7 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80">
+        <div class="py-2.5 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Sun</div>
+        <div class="py-2.5 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mon</div>
+        <div class="py-2.5 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tue</div>
+        <div class="py-2.5 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Wed</div>
+        <div class="py-2.5 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Thu</div>
+        <div class="py-2.5 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Fri</div>
+        <div class="py-2.5 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Sat</div>
+      </div>
+      <div id="calendar-grid" class="grid grid-cols-7 divide-x divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: WEEKLY VIEW ==================== -->
+    <section id="week-view-container" class="hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-7 gap-3"></section>
+
+    <!-- ==================== VIEW 3: DAY VIEW ==================== -->
+    <section id="day-view-container" class="hidden flex-col gap-4 max-w-2xl w-full mx-auto"></section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Day Detail Drawer / Modal -->
+  <div id="day-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
+    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[88vh] flex flex-col overflow-hidden modal-sheet">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900">
+        <div>
+          <p id="day-modal-weekday" class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400"></p>
+          <h3 id="day-modal-title" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white"></h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-day-add-item" type="button" class="hidden items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span>Add</span>
+          </button>
+          <button id="btn-close-day-modal" type="button" class="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="day-modal-body" class="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- 2. Add / Edit Chore or Event Modal -->
+  <div id="item-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
+    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92vh] flex flex-col overflow-hidden modal-sheet">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900">
+        <h3 id="item-modal-title" class="text-lg font-extrabold text-slate-900 dark:text-white">Add Chore or Event</h3>
+        <button id="btn-close-item-modal" type="button" class="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="item-form" class="p-5 overflow-y-auto space-y-4">
+        <input type="hidden" id="item-id" />
+
+        <!-- Item Type -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Item Type</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="item-type" value="chore" class="peer sr-only" checked />
+              <div class="py-2.5 px-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-950/50 text-center text-sm font-bold text-slate-700 dark:text-slate-200 peer-checked:text-emerald-700 dark:peer-checked:text-emerald-300 transition">
+                ✅ Chore
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="item-type" value="event" class="peer sr-only" />
+              <div class="py-2.5 px-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-amber-500 peer-checked:bg-amber-50 dark:peer-checked:bg-amber-950/50 text-center text-sm font-bold text-slate-700 dark:text-slate-200 peer-checked:text-amber-700 dark:peer-checked:text-amber-300 transition">
+                📅 Event (Karate, Swim...)
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Title & Stars -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Title</label>
+            <input id="item-title" type="text" required placeholder="e.g., Make bed, Karate Class, Swim..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div id="chore-stars-wrapper">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Stars</label>
+            <input id="item-stars" type="number" min="1" max="10" value="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <!-- Custom SVG Icon Picker -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Choose Icon</label>
+          <input type="hidden" id="item-icon" value="star" />
+          <div id="icon-picker-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-2 max-h-52 overflow-y-auto p-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40"></div>
+        </div>
+
+        <!-- Assign To -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Assign To</label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="item-assignee" value="javi" class="peer sr-only" checked />
+              <div class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-javi-500 peer-checked:bg-javi-50 dark:peer-checked:bg-javi-950/50 text-xs font-bold text-slate-700 dark:text-slate-200 peer-checked:text-javi-700 dark:peer-checked:text-javi-300 transition">
+                <span class="w-5 h-5 inline-flex" id="form-javi-icon"></span>
+                <span>Javi</span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="item-assignee" value="zeke" class="peer sr-only" />
+              <div class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-zeke-500 peer-checked:bg-zeke-50 dark:peer-checked:bg-zeke-950/50 text-xs font-bold text-slate-700 dark:text-slate-200 peer-checked:text-zeke-700 dark:peer-checked:text-zeke-300 transition">
+                <span class="w-5 h-5 inline-flex" id="form-zeke-icon"></span>
+                <span>Zeke</span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="item-assignee" value="both" class="peer sr-only" />
+              <div class="flex items-center justify-center py-2.5 px-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-indigo-500 peer-checked:bg-indigo-50 dark:peer-checked:bg-indigo-950/50 text-xs font-bold text-slate-700 dark:text-slate-200 peer-checked:text-indigo-700 dark:peer-checked:text-indigo-300 transition">
+                Both Kids
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="item-assignee" value="family" class="peer sr-only" />
+              <div class="flex items-center justify-center py-2 px-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-amber-500 peer-checked:bg-amber-50 dark:peer-checked:bg-amber-950/50 text-xs font-bold text-slate-700 dark:text-slate-200 peer-checked:text-amber-700 dark:peer-checked:text-amber-300 transition">
+                🏠 Family
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="item-assignee" value="mom" class="peer sr-only" />
+              <div class="flex items-center justify-center py-2 px-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-pink-500 peer-checked:bg-pink-50 dark:peer-checked:bg-pink-950/50 text-xs font-bold text-slate-700 dark:text-slate-200 peer-checked:text-pink-700 dark:peer-checked:text-pink-300 transition">
+                👩 Mom
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="item-assignee" value="dad" class="peer sr-only" />
+              <div class="flex items-center justify-center py-2 px-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-sky-500 peer-checked:bg-sky-50 dark:peer-checked:bg-sky-950/50 text-xs font-bold text-slate-700 dark:text-slate-200 peer-checked:text-sky-700 dark:peer-checked:text-sky-300 transition">
+                👨 Dad
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Event Time Fields -->
+        <div id="event-time-wrapper" class="hidden grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Start Time</label>
+            <input id="item-start-time" type="time" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">End Time (Optional)</label>
+            <input id="item-end-time" type="time" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <!-- Start Date & Recurrence -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Start Date</label>
+            <input id="item-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Repeats</label>
+            <select id="item-recurrence" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="none">One-time only</option>
+              <option value="daily">Every Day</option>
+              <option value="weekdays">Weekdays (Mon–Fri)</option>
+              <option value="weekends">Weekends (Sat–Sun)</option>
+              <option value="weekly">Weekly on specific days</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Weekly Days Selector -->
+        <div id="weekly-days-wrapper" class="hidden">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Select Days of Week</label>
+          <div class="grid grid-cols-7 gap-1.5">
+            <label class="cursor-pointer"><input type="checkbox" value="0" class="weekly-day-cb peer sr-only" /><div class="py-2 text-center rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">S</div></label>
+            <label class="cursor-pointer"><input type="checkbox" value="1" class="weekly-day-cb peer sr-only" /><div class="py-2 text-center rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">M</div></label>
+            <label class="cursor-pointer"><input type="checkbox" value="2" class="weekly-day-cb peer sr-only" /><div class="py-2 text-center rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">T</div></label>
+            <label class="cursor-pointer"><input type="checkbox" value="3" class="weekly-day-cb peer sr-only" /><div class="py-2 text-center rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">W</div></label>
+            <label class="cursor-pointer"><input type="checkbox" value="4" class="weekly-day-cb peer sr-only" /><div class="py-2 text-center rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">T</div></label>
+            <label class="cursor-pointer"><input type="checkbox" value="5" class="weekly-day-cb peer sr-only" /><div class="py-2 text-center rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">F</div></label>
+            <label class="cursor-pointer"><input type="checkbox" value="6" class="weekly-day-cb peer sr-only" /><div class="py-2 text-center rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">S</div></label>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Notes / Location (Optional)</label>
+          <textarea id="item-notes" rows="2" placeholder="Location, gear to pack, or instructions..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" id="btn-cancel-item" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm active:scale-95 transition">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Parent Mode Login Modal -->
+  <div id="parent-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden modal-sheet">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900">
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Parent Mode</h3>
+        <button id="btn-close-parent-modal" type="button" class="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">Who is managing?</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-parent="Mom" class="parent-choice-btn py-3 rounded-xl border-2 border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold text-sm transition">👩 Mom</button>
+            <button type="button" data-parent="Dad" class="parent-choice-btn py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition">👨 Dad</button>
+          </div>
+        </div>
+
+        <div id="pin-input-section">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Enter 4-Digit Parent PIN</label>
+          <input id="parent-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full text-center tracking-[0.6em] text-xl font-extrabold py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 text-center">Default PIN: <span class="font-bold text-slate-700 dark:text-slate-200">1234</span></p>
+          <p id="pin-error-msg" class="hidden mt-1 text-xs font-semibold text-rose-600 dark:text-rose-400 text-center">Incorrect PIN. Please try again.</p>
+        </div>
+
+        <button id="btn-confirm-parent" type="button" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm active:scale-95 transition">
+          Unlock Parent Mode
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Parent Activity / Event Log Modal -->
+  <div id="log-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
+    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[88vh] flex flex-col overflow-hidden modal-sheet">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Parent Activity Log</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">History of completed chores, events &amp; schedule changes</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-clear-log-prompt" type="button" class="px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs font-bold hover:bg-rose-100 dark:hover:bg-rose-900/50 transition">Clear Log</button>
+          <button id="btn-close-log-modal" type="button" class="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2 bg-white dark:bg-slate-900">
+        <select id="log-filter-action" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none">
+          <option value="all">All Actions</option>
+          <option value="completed">Completions</option>
+          <option value="edited">Added / Edited</option>
+          <option value="deleted">Deleted</option>
+        </select>
+        <select id="log-filter-actor" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none">
+          <option value="all">All Family Members</option>
+          <option value="Javi">Javi</option>
+          <option value="Zeke">Zeke</option>
+          <option value="Mom">Mom</option>
+          <option value="Dad">Dad</option>
+          <option value="Family">Family</option>
+        </select>
+        <span id="log-count-badge" class="ml-auto text-xs font-bold text-slate-400">0 entries</span>
+      </div>
+
+      <div id="log-list" class="p-4 sm:p-5 overflow-y-auto space-y-2.5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- 5. Delete / Clear Confirmation Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden modal-sheet p-5 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-base font-extrabold text-slate-900 dark:text-white">Delete Item?</h3>
+          <p id="confirm-subtitle" class="text-xs text-slate-500 dark:text-slate-400 font-medium"></p>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <button id="btn-confirm-single" type="button" class="hidden w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-sm font-semibold text-left transition">
+          Only this day (<span id="confirm-single-date"></span>)
+        </button>
+        <button id="btn-confirm-primary" type="button" class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold text-center transition">
+          Confirm Delete
+        </button>
+        <button id="btn-confirm-cancel" type="button" class="w-full py-2.5 px-4 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold text-center transition">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Settings & Sync Modal -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden modal-sheet">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900">
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Family Settings &amp; Sync</h3>
+        <button id="btn-close-settings" type="button" class="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-5 max-h-[82vh] overflow-y-auto">
+
+        <!-- Cloud Sync (Firebase) Setup Card -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Cloud Sync (Firebase)</p>
+              <p id="settings-sync-status" class="text-sm font-extrabold text-slate-800 dark:text-slate-100 mt-0.5">Local Mode (No Firebase config set)</p>
+            </div>
+            <button id="btn-retry-sync" type="button" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs active:scale-95 transition shrink-0">Retry Sync</button>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="settings-custom-firebase" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300">Paste Firebase Config (JSON or JS snippet from Firebase Console)</label>
+            <textarea id="settings-custom-firebase" rows="4" placeholder='const firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "...", ... };' class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="btn-save-custom-firebase" type="button" class="py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs active:scale-95 transition">Save &amp; Connect Cloud Sync</button>
+            <button id="btn-copy-quick-link" type="button" class="py-2 px-3 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-200 text-xs font-bold active:scale-95 transition">🔗 Copy Quick-Connect Link</button>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Open Quick-Connect Link on your Samsung phone to auto-sync.</p>
+            <button id="btn-reset-firebase" type="button" class="text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline shrink-0 ml-2">Reset Saved Config</button>
+          </div>
+        </div>
+
+        <!-- Family Room Code -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Shared Family Room Code</label>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Use the same code on your Samsung phone and computer.</p>
+          <div class="flex gap-2">
+            <input id="settings-room-code" type="text" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-bold uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button id="btn-copy-room" type="button" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Copy</button>
+            <button id="btn-save-room" type="button" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">Switch</button>
+          </div>
+        </div>
+
+        <!-- Auto Day/Night Info -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Viewing Theme</span>
+            <span id="settings-theme-status" class="text-xs font-bold text-blue-600 dark:text-blue-400"></span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            <strong>Auto Mode</strong> switches to Night Mode from <strong>18:00 (6:00 PM)</strong> to <strong>06:00 (6:00 AM)</strong> and back to Day Mode from <strong>06:00</strong> to <strong>18:00</strong>.
+          </p>
+          <div class="grid grid-cols-3 gap-1.5 pt-1">
+            <button type="button" data-set-theme="auto" class="settings-theme-btn py-1.5 rounded-lg text-xs font-bold border transition">Auto</button>
+            <button type="button" data-set-theme="day" class="settings-theme-btn py-1.5 rounded-lg text-xs font-bold border transition">☀️ Day</button>
+            <button type="button" data-set-theme="night" class="settings-theme-btn py-1.5 rounded-lg text-xs font-bold border transition">🌙 Night</button>
+          </div>
+        </div>
+
+        <!-- Parent PIN Lock -->
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-bold text-slate-800 dark:text-slate-100">Require Parent PIN</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Protects editing, deleting, and Activity Log.</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input type="checkbox" id="settings-pin-toggle" class="sr-only peer" checked />
+              <div class="w-11 h-6 bg-slate-200 dark:bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+            </label>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="settings-new-pin" type="password" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold" />
+            <button id="btn-save-pin" type="button" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Update PIN</button>
+          </div>
+        </div>
+
+        <!-- Backup & Restore JSON -->
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Backup &amp; Restore</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-export-json" type="button" class="py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition">⬇ Export JSON</button>
+            <label class="cursor-pointer py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition text-center">
+              ⬆ Import JSON
+              <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Starter Samples -->
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <div>
+            <p class="text-sm font-bold text-slate-800 dark:text-slate-100">Sample Chores &amp; Events</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Adds chores + Karate &amp; Swim events.</p>
+          </div>
+          <button id="btn-seed-items" type="button" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Add Samples</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CUSTOM SVG ICONS: JAVI (DRAGON), ZEKE (BEAR) & FULL 23-ICON LIBRARY
+    // =========================================================================
+    const DRAGON_SVG = (cls = "w-full h-full") => `
+      <svg class="${cls}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Dragon icon for Javi">
+        <circle cx="32" cy="32" r="30" fill="#D1FAE5"/>
+        <path d="M22 18L15 10L25 14Z" fill="#047857"/>
+        <path d="M42 18L49 10L39 14Z" fill="#047857"/>
+        <path d="M16 28C10 24 8 30 12 35L19 34Z" fill="#10B981"/>
+        <path d="M48 28C54 24 56 30 52 35L45 34Z" fill="#10B981"/>
+        <path d="M20 22C20 15 44 15 44 22L47 36C47 45 40 50 32 50C24 50 17 45 17 36L20 22Z" fill="#059669"/>
+        <ellipse cx="32" cy="40" rx="11" ry="7.5" fill="#34D399"/>
+        <circle cx="28" cy="39" r="1.6" fill="#064E3B"/>
+        <circle cx="36" cy="39" r="1.6" fill="#064E3B"/>
+        <circle cx="24.5" cy="29" r="3.2" fill="#FFFFFF"/>
+        <circle cx="39.5" cy="29" r="3.2" fill="#FFFFFF"/>
+        <circle cx="25" cy="29" r="1.6" fill="#064E3B"/>
+        <circle cx="39" cy="29" r="1.6" fill="#064E3B"/>
+        <path d="M26 44C29 46.5 35 46.5 38 44" stroke="#064E3B" stroke-width="2" stroke-linecap="round"/>
+        <path d="M28 45L29 48L30.5 45.5Z" fill="#FFFFFF"/>
+        <path d="M32 14L35 20H29L32 14Z" fill="#F59E0B"/>
+      </svg>
+    `;
+
+    const BEAR_SVG = (cls = "w-full h-full") => `
+      <svg class="${cls}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Bear icon for Zeke">
+        <circle cx="32" cy="32" r="30" fill="#DBEAFE"/>
+        <circle cx="17" cy="20" r="8" fill="#2563EB"/>
+        <circle cx="17" cy="20" r="4.2" fill="#F59E0B"/>
+        <circle cx="47" cy="20" r="8" fill="#2563EB"/>
+        <circle cx="47" cy="20" r="4.2" fill="#F59E0B"/>
+        <circle cx="32" cy="34" r="18" fill="#2563EB"/>
+        <ellipse cx="32" cy="39" rx="9.5" ry="7.5" fill="#FEF3C7"/>
+        <ellipse cx="32" cy="36" rx="4" ry="2.8" fill="#1E3A8A"/>
+        <circle cx="24.5" cy="30" r="2.7" fill="#FFFFFF"/>
+        <circle cx="39.5" cy="30" r="2.7" fill="#FFFFFF"/>
+        <circle cx="24.8" cy="30" r="1.5" fill="#0F172A"/>
+        <circle cx="39.2" cy="30" r="1.5" fill="#0F172A"/>
+        <path d="M32 38.8V41.5M28 42C29.5 44 34.5 44 36 42" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    const ICONS = {
+      karate: {
+        label: 'Karate',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#FEF2F2"/><path d="M9 8L16 14L23 8L27 12L24 16L22 14V25H10V14L8 16L5 12L9 8Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 8L16 14L20 8" stroke="#1E293B" stroke-width="1.4"/><rect x="9.5" y="18" width="13" height="3" rx="1" fill="#0F172A"/><path d="M15 21L13 26M17 21L19 26" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/></svg>`
+      },
+      swim: {
+        label: 'Swim',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#E0F2FE"/><circle cx="21" cy="11" r="3" fill="#0284C7"/><path d="M8 17L13 13L18 16L22 14" stroke="#0369A1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 21C7.5 19.5 9.5 22.5 12 21C14.5 19.5 16.5 22.5 19 21C21.5 19.5 23.5 22.5 27 21" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round"/><path d="M6 25C8.5 23.5 10.5 26.5 13 25C15.5 23.5 17.5 26.5 20 25C22.5 23.5 24.5 26.5 26 25" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round"/></svg>`
+      },
+      shower: {
+        label: 'Shower',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#E0F2FE"/><path d="M8 25V12C8 9 10.5 7 13.5 7H17C19 7 20.5 8.5 20.5 10.5V11.5" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/><path d="M16 12H25L23.5 15H17.5L16 12Z" fill="#94A3B8" stroke="#334155" stroke-width="1.4" stroke-linejoin="round"/><path d="M17.5 17.5L16.5 20M20.5 17.5V20.5M23.5 17.5L24.5 20M18.5 22.5L17.8 25M22 22.5L22.5 25" stroke="#0284C7" stroke-width="1.8" stroke-linecap="round"/></svg>`
+      },
+      litterbox: {
+        label: 'Litter Box',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#FEF3C7"/><path d="M5 17L7 25H25L27 17H5Z" fill="#3B82F6" stroke="#1D4ED8" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="16" cy="17" rx="10.5" ry="2.8" fill="#D6D3D1" stroke="#78716C" stroke-width="1.2"/><circle cx="12" cy="17" r="0.9" fill="#78716C"/><circle cx="16" cy="17.5" r="0.9" fill="#78716C"/><circle cx="20" cy="16.8" r="0.9" fill="#78716C"/><path d="M21 15L25 8" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round"/><path d="M17.5 13.5L22.5 16L20.5 18.5L16 16.5L17.5 13.5Z" fill="#FBBF24" stroke="#B45309" stroke-width="1.2" stroke-linejoin="round"/></svg>`
+      },
+      vacuum: {
+        label: 'Vacuum',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#FCE7F3"/><path d="M20 7L15 21" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/><path d="M17.5 7H22" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/><rect x="13" y="13" width="5.5" height="8" rx="2.5" transform="rotate(18 13 13)" fill="#EC4899" stroke="#BE185D" stroke-width="1.4"/><path d="M8 23.5H19.5V26H8V23.5Z" fill="#334155" stroke="#0F172A" stroke-width="1.2" stroke-linejoin="round"/><circle cx="19" cy="24" r="2.2" fill="#94A3B8" stroke="#1E293B" stroke-width="1.2"/></svg>`
+      },
+      carwash: {
+        label: 'Car Wash',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#E0F2FE"/><path d="M6 20L8.5 14.5H23.5L26 20V24H6V20Z" fill="#0EA5E9" stroke="#0369A1" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 15.5H22L23.5 19H8.5L10 15.5Z" fill="#BAE6FD"/><circle cx="10.5" cy="24" r="2.2" fill="#1E293B"/><circle cx="21.5" cy="24" r="2.2" fill="#1E293B"/><circle cx="10" cy="9.5" r="2.5" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1.2"/><circle cx="15" cy="8" r="3" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1.2"/><circle cx="20.5" cy="9.5" r="2.3" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1.2"/><circle cx="25" cy="12" r="1.6" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1.1"/></svg>`
+      },
+      lawnmower: {
+        label: 'Lawn Mower',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#DCFCE7"/><path d="M25 8L18 19" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/><path d="M23 8H27" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/><path d="M7 19H21V23H7V19Z" fill="#EF4444" stroke="#B91C1C" stroke-width="1.4" stroke-linejoin="round"/><rect x="11" y="15.5" width="7" height="3.5" rx="1" fill="#334155"/><circle cx="10" cy="23.5" r="2.5" fill="#1E293B" stroke="#94A3B8" stroke-width="1.2"/><circle cx="19" cy="23.5" r="2.5" fill="#1E293B" stroke="#94A3B8" stroke-width="1.2"/><path d="M5 26L6.5 23.5L8 26M22 26L23.5 23.5L25 26" stroke="#16A34A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      },
+      computer: {
+        label: 'Computer',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#EEF2FF"/><rect x="6" y="7" width="20" height="13.5" rx="2" fill="#1E293B" stroke="#475569" stroke-width="1.4"/><rect x="8" y="9" width="16" height="9.5" rx="1" fill="#38BDF8"/><path d="M13.5 20.5H18.5L19.5 23.5H12.5L13.5 20.5Z" fill="#64748B"/><rect x="7" y="24.5" width="18" height="2.2" rx="1" fill="#334155"/></svg>`
+      },
+      cellphone: {
+        label: 'Cell Phone',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#F1F5F9"/><rect x="10" y="5" width="12" height="22" rx="2.5" fill="#1E293B" stroke="#475569" stroke-width="1.4"/><rect x="11.5" y="7.5" width="9" height="16" rx="1" fill="#60A5FA"/><circle cx="16" cy="25" r="0.9" fill="#94A3B8"/><rect x="14" y="6.2" width="4" height="0.7" rx="0.35" fill="#64748B"/></svg>`
+      },
+      switch: {
+        label: 'Switch',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#F8FAFC"/><path d="M5 13C5 10.8 6.8 9 9 9H10.5V23H9C6.8 23 5 21.2 5 19V13Z" fill="#0EA5E9" stroke="#0369A1" stroke-width="1.2"/><path d="M27 13C27 10.8 25.2 9 23 9H21.5V23H23C25.2 23 27 21.2 27 19V13Z" fill="#EF4444" stroke="#B91C1C" stroke-width="1.2"/><rect x="10.5" y="9" width="11" height="14" fill="#1E293B" stroke="#334155" stroke-width="1.2"/><rect x="12" y="10.8" width="8" height="10.4" rx="0.8" fill="#334155"/><circle cx="7.8" cy="13.5" r="1.2" fill="#0F172A"/><circle cx="24.2" cy="17.5" r="1.2" fill="#0F172A"/><circle cx="24.2" cy="13" r="0.8" fill="#FFFFFF"/></svg>`
+      },
+      tesla: {
+        label: 'Blue Tesla',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#DBEAFE"/><path d="M4.5 19.5C5 17 7.5 15.8 10 15.3L13.5 12.2C15.5 11.4 19.5 11.4 22 12.6L25.5 15.6C27 16.2 27.8 17.4 27.8 19.2V21.5H4.5V19.5Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="1.3" stroke-linejoin="round"/><path d="M11.5 15.2L14.2 12.8H19.8L22.8 15.2H11.5Z" fill="#BAE6FD"/><path d="M5.2 18.2H7.5" stroke="#FEF08A" stroke-width="1.4" stroke-linecap="round"/><circle cx="9.8" cy="21.8" r="2.6" fill="#0F172A" stroke="#CBD5E1" stroke-width="1.2"/><circle cx="22.8" cy="21.8" r="2.6" fill="#0F172A" stroke="#CBD5E1" stroke-width="1.2"/></svg>`
+      },
+      sienna: {
+        label: 'Gray Sienna',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#E2E8F0"/><path d="M4.5 19.5L6.5 16L10.5 11.8H24.5C26 11.8 27 13 27.2 15L27.5 21.5H4.5V19.5Z" fill="#64748B" stroke="#334155" stroke-width="1.3" stroke-linejoin="round"/><path d="M11.2 13H15.5V16.2H8.8L11.2 13Z" fill="#CBD5E1"/><rect x="16.8" y="13" width="4.5" height="3.2" rx="0.5" fill="#CBD5E1"/><rect x="22.3" y="13" width="3.5" height="3.2" rx="0.5" fill="#CBD5E1"/><path d="M16.2 16.8V21M17.5 17.5H20" stroke="#334155" stroke-width="1.1" stroke-linecap="round"/><circle cx="9.5" cy="21.8" r="2.5" fill="#0F172A" stroke="#CBD5E1" stroke-width="1.2"/><circle cx="23" cy="21.8" r="2.5" fill="#0F172A" stroke="#CBD5E1" stroke-width="1.2"/></svg>`
+      },
+      jeep: {
+        label: 'Black Jeep',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#E2E8F0"/><path d="M4.5 17.5L6 15.5H10L11.8 11.5H24.8L26.8 16L27.5 21.5H4.5V17.5Z" fill="#1E293B" stroke="#94A3B8" stroke-width="1.3" stroke-linejoin="round"/><path d="M12.5 12.8H17V15.8H11L12.5 12.8Z" fill="#94A3B8"/><rect x="18.2" y="12.8" width="5.8" height="3" rx="0.4" fill="#94A3B8"/><path d="M5.5 17.5H7.2" stroke="#FEF08A" stroke-width="1.5" stroke-linecap="round"/><circle cx="9.8" cy="21.8" r="2.8" fill="#0F172A" stroke="#E2E8F0" stroke-width="1.4"/><circle cx="22.6" cy="21.8" r="2.8" fill="#0F172A" stroke="#E2E8F0" stroke-width="1.4"/></svg>`
+      },
+      orangecat: {
+        label: 'Orange Cat',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#FFEDD5"/><path d="M9 14L8 7L14 10.5H18L24 7L23 14C24.5 15.5 25 17.5 25 19.5C25 23.5 21 26 16 26C11 26 7 23.5 7 19.5C7 17.5 7.5 15.5 9 14Z" fill="#F97316" stroke="#C2410C" stroke-width="1.3" stroke-linejoin="round"/><path d="M14 11V13.5M16 10.8V14M18 11V13.5" stroke="#C2410C" stroke-width="1.3" stroke-linecap="round"/><circle cx="12.5" cy="18" r="1.4" fill="#1E293B"/><circle cx="19.5" cy="18" r="1.4" fill="#1E293B"/><path d="M15 20.5H17L16 21.8L15 20.5Z" fill="#FCA5A5"/><path d="M7.5 19.5H10.5M21.5 19.5H24.5" stroke="#C2410C" stroke-width="1.1" stroke-linecap="round"/></svg>`
+      },
+      blackcat: {
+        label: 'Black Cat',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#E2E8F0"/><path d="M9 14L8 7L14 10.5H18L24 7L23 14C24.5 15.5 25 17.5 25 19.5C25 23.5 21 26 16 26C11 26 7 23.5 7 19.5C7 17.5 7.5 15.5 9 14Z" fill="#1E293B" stroke="#64748B" stroke-width="1.3" stroke-linejoin="round"/><circle cx="12.5" cy="18" r="1.7" fill="#A3E635"/><circle cx="19.5" cy="18" r="1.7" fill="#A3E635"/><circle cx="12.5" cy="18" r="0.8" fill="#0F172A"/><circle cx="19.5" cy="18" r="0.8" fill="#0F172A"/><path d="M15 20.5H17L16 21.8L15 20.5Z" fill="#F472B6"/><path d="M7 19.5H10.2M21.8 19.5H25" stroke="#94A3B8" stroke-width="1.1" stroke-linecap="round"/></svg>`
+      },
+      tuxedocat: {
+        label: 'W&B Cat',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#E2E8F0"/><path d="M9 14L8 7L14 10.5H18L24 7L23 14C24.5 15.5 25 17.5 25 19.5C25 23.5 21 26 16 26C11 26 7 23.5 7 19.5C7 17.5 7.5 15.5 9 14Z" fill="#FFFFFF" stroke="#334155" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.2 7.5L14 10.6L11.5 16L8.8 14.2L8.2 7.5Z" fill="#1E293B"/><path d="M23.8 7.5L18 10.6L20.5 16L23.2 14.2L23.8 7.5Z" fill="#1E293B"/><circle cx="12.5" cy="18" r="1.4" fill="#1E293B"/><circle cx="19.5" cy="18" r="1.4" fill="#1E293B"/><path d="M15 20.5H17L16 21.8L15 20.5Z" fill="#FB7185"/><path d="M7.5 19.5H10.5M21.5 19.5H24.5" stroke="#64748B" stroke-width="1.1" stroke-linecap="round"/></svg>`
+      },
+      bed: {
+        label: 'Make Bed',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#EEF2FF"/><path d="M5 23V12M27 23V16M5 19H27" stroke="#4F46E5" stroke-width="2.2" stroke-linecap="round"/><rect x="8" y="13" width="6" height="4" rx="1.5" fill="#818CF8"/><path d="M14 15H24C25.5 15 27 16 27 18V19H14V15Z" fill="#6366F1"/></svg>`
+      },
+      dishes: {
+        label: 'Dishes',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#F0FDF4"/><circle cx="16" cy="17" r="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="2"/><circle cx="16" cy="17" r="4.5" stroke="#86EFAC" stroke-width="1.5"/><circle cx="23" cy="9" r="2" fill="#38BDF8"/><circle cx="9" cy="10" r="1.5" fill="#38BDF8"/></svg>`
+      },
+      trash: {
+        label: 'Trash',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#F1F5F9"/><path d="M9 11H23M12 11V8.5H20V11M11 11L12 24H20L21 11" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      },
+      book: {
+        label: 'Homework',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#FEF3C7"/><path d="M7 9.5C7 8.7 7.7 8 8.5 8H15V23H8.5C7.7 23 7 22.3 7 21.5V9.5Z" fill="#F59E0B"/><path d="M25 9.5C25 8.7 24.3 8 23.5 8H17V23H23.5C24.3 23 25 22.3 25 21.5V9.5Z" fill="#FBBF24"/><path d="M16 8V24" stroke="#B45309" stroke-width="1.8"/></svg>`
+      },
+      laundry: {
+        label: 'Laundry',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#F3E8FF"/><rect x="7" y="7" width="18" height="18" rx="3" fill="#FFFFFF" stroke="#9333EA" stroke-width="1.8"/><circle cx="16" cy="17" r="4.5" stroke="#A855F7" stroke-width="1.8"/><circle cx="11" cy="10.5" r="1" fill="#9333EA"/><circle cx="14" cy="10.5" r="1" fill="#9333EA"/></svg>`
+      },
+      tooth: {
+        label: 'Teeth',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#ECFEFF"/><path d="M11 10C9 10 8 12.5 8.5 15.5C9 18.5 10.5 23 12.5 23C14 23 14.5 19.5 16 19.5C17.5 19.5 18 23 19.5 23C21.5 23 23 18.5 23.5 15.5C24 12.5 23 10 21 10C19 10 17.5 11.2 16 11.2C14.5 11.2 13 10 11 10Z" fill="#FFFFFF" stroke="#0891B2" stroke-width="1.8"/></svg>`
+      },
+      star: {
+        label: 'Star',
+        svg: `<svg viewBox="0 0 32 32" fill="none" class="w-full h-full"><rect width="32" height="32" rx="16" fill="#FEF3C7"/><path d="M16 7L18.8 12.6L25 13.5L20.5 17.9L21.6 24L16 21.1L10.4 24L11.5 17.9L7 13.5L13.2 12.6L16 7Z" fill="#F59E0B" stroke="#D97706" stroke-width="1.3" stroke-linejoin="round"/></svg>`
+      }
+    };
+
+    function getIconSvg(key) {
+      return (ICONS[key] || ICONS.star).svg;
+    }
+
+    // Inject Kid SVG icons
+    document.getElementById('filter-javi-icon').innerHTML = DRAGON_SVG();
+    document.getElementById('filter-zeke-icon').innerHTML = BEAR_SVG();
+    document.getElementById('card-javi-icon').innerHTML = DRAGON_SVG();
+    document.getElementById('card-zeke-icon').innerHTML = BEAR_SVG();
+    document.getElementById('form-javi-icon').innerHTML = DRAGON_SVG();
+    document.getElementById('form-zeke-icon').innerHTML = BEAR_SVG();
+
+    // Build Icon Picker Grid
+    const iconPickerGrid = document.getElementById('icon-picker-grid');
+    Object.entries(ICONS).forEach(([key, info]) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.iconKey = key;
+      btn.className = 'icon-pick-btn flex flex-col items-center justify-center gap-1 p-1.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-blue-400 transition';
+      btn.innerHTML = `<span class="w-7 h-7 inline-flex">${info.svg}</span><span class="text-[10px] font-bold text-slate-600 dark:text-slate-300 truncate w-full text-center">${info.label}</span>`;
+      btn.onclick = () => selectIconInForm(key);
+      iconPickerGrid.appendChild(btn);
+    });
+
+    function selectIconInForm(key) {
+      document.getElementById('item-icon').value = key;
+      document.querySelectorAll('.icon-pick-btn').forEach(b => {
+        const active = b.dataset.iconKey === key;
+        b.className = active
+          ? 'icon-pick-btn flex flex-col items-center justify-center gap-1 p-1.5 rounded-xl border-2 border-blue-600 bg-blue-50 dark:bg-blue-950/60 transition'
+          : 'icon-pick-btn flex flex-col items-center justify-center gap-1 p-1.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-blue-400 transition';
+      });
+    }
+
+    // =========================================================================
+    // 2. SAFE STORAGE CACHE & APPLICATION STATE
+    // =========================================================================
+    const CACHE_KEY = 'family_chore_calendar_v3';
+    function safeReadCache() {
+      try {
+        const raw = window.localStorage.getItem(CACHE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+    function safeWriteCache() {
+      try {
+        window.localStorage.setItem(CACHE_KEY, JSON.stringify({
+          roomCode: state.roomCode,
+          themeMode: state.themeMode,
+          pinRequired: state.pinRequired,
+          parentPin: state.parentPin,
+          customFirebaseConfig: state.customFirebaseConfig,
+          allItemsRaw: state.allItemsRaw,
+          allCompletionsRaw: state.allCompletionsRaw,
+          allLogsRaw: state.allLogsRaw,
+        }));
+      } catch {
+        // Ignore storage quota / sandbox restrictions
+      }
+    }
+
+    const today = new Date();
+    const cached = safeReadCache();
+
+    const state = {
+      view: 'month',
+      currentYear: today.getFullYear(),
+      currentMonth: today.getMonth(),
+      selectedDateStr: formatDateStr(today),
+      filter: 'all',
+      typeFilter: 'all',
+      themeMode: cached?.themeMode || 'auto',
+      parentMode: false,
+      activeParent: 'Mom',
+      selectedParentInModal: 'Mom',
+      pinRequired: typeof cached?.pinRequired === 'boolean' ? cached.pinRequired : true,
+      parentPin: cached?.parentPin || '1234',
+      roomCode: cached?.roomCode || 'BARNETT-FAMILY',
+      customFirebaseConfig: cached?.customFirebaseConfig || '',
+      items: [],
+      completions: {},
+      logs: [],
+      allItemsRaw: Array.isArray(cached?.allItemsRaw) ? cached.allItemsRaw : [],
+      allCompletionsRaw: Array.isArray(cached?.allCompletionsRaw) ? cached.allCompletionsRaw : [],
+      allLogsRaw: Array.isArray(cached?.allLogsRaw) ? cached.allLogsRaw : [],
+      db: null,
+      user: null,
+      cloudConnected: false,
+      cloudSource: 'none',
+      activeConfig: null,
+      unsubs: [],
+      confirmAction: null,
+    };
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'family-chore-calendar';
+
+    // Parse Quick-Connect Link (#sync=...) if present in URL hash
+    function importQuickConnectFromHash() {
+      try {
+        const hash = window.location.hash || '';
+        if (!hash.startsWith('#sync=')) return;
+        const encoded = hash.slice(6);
+        const jsonStr = decodeURIComponent(escape(atob(encoded)));
+        const payload = JSON.parse(jsonStr);
+        if (payload && payload.config && payload.config.apiKey && payload.config.projectId) {
+          state.customFirebaseConfig = JSON.stringify(payload.config, null, 2);
+          if (payload.roomCode) state.roomCode = String(payload.roomCode).trim().toUpperCase();
+          safeWriteCache();
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+          setTimeout(() => showToast(`Quick-Connect imported! Room: ${state.roomCode}`), 300);
+        }
+      } catch (err) {
+        console.warn('Quick-Connect hash parse error:', err);
+      }
+    }
+
+    // Parse either strict JSON or raw JS snippet copied from Firebase Console
+    function parseFirebaseConfigInput(rawText) {
+      if (!rawText || !rawText.trim()) return null;
+      const trimmed = rawText.trim();
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+      } catch {
+        // Fallback: extract standard Firebase config keys from JS object snippet
+      }
+      const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
+      const extracted = {};
+      for (const key of keys) {
+        const regex = new RegExp(`["']?${key}["']?\\s*:\\s*["']([^"']+)["']`);
+        const match = trimmed.match(regex);
+        if (match && match[1]) extracted[key] = match[1].trim();
+      }
+      return (extracted.apiKey && extracted.projectId) ? extracted : null;
+    }
+
+    // =========================================================================
+    // 3. AUTO DAY / NIGHT MODE (18:00 - 05:59 NIGHT, 06:00 - 17:59 DAY)
+    // =========================================================================
+    function isNightTimeNow() {
+      const hour = new Date().getHours();
+      return hour >= 18 || hour < 6;
+    }
+
+    function applyTheme() {
+      const isNight = state.themeMode === 'night' || (state.themeMode === 'auto' && isNightTimeNow());
+      document.documentElement.classList.toggle('dark', isNight);
+
+      const iconEl = document.getElementById('theme-icon');
+      const labelEl = document.getElementById('theme-label');
+
+      if (state.themeMode === 'auto') {
+        iconEl.innerHTML = isNight ? '🌙' : '☀️';
+        labelEl.textContent = isNight ? 'Auto • Night' : 'Auto • Day';
+      } else if (state.themeMode === 'night') {
+        iconEl.innerHTML = '🌙';
+        labelEl.textContent = 'Night';
+      } else {
+        iconEl.innerHTML = '☀️';
+        labelEl.textContent = 'Day';
+      }
+
+      const statusEl = document.getElementById('settings-theme-status');
+      if (statusEl) {
+        statusEl.textContent = state.themeMode === 'auto'
+          ? `Auto (${isNight ? 'Night Active' : 'Day Active'})`
+          : (isNight ? 'Manual Night' : 'Manual Day');
+      }
+
+      document.querySelectorAll('.settings-theme-btn').forEach(btn => {
+        const active = btn.dataset.setTheme === state.themeMode;
+        btn.className = active
+          ? 'settings-theme-btn py-1.5 rounded-lg text-xs font-bold border border-blue-600 bg-blue-600 text-white transition'
+          : 'settings-theme-btn py-1.5 rounded-lg text-xs font-bold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition';
+      });
+    }
+
+    setInterval(() => {
+      if (state.themeMode === 'auto') applyTheme();
+    }, 60000);
+
+    // =========================================================================
+    // 4. DATE & SCHEDULE HELPERS
+    // =========================================================================
+    function formatDateStr(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateStr(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getStartOfWeek(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      d.setDate(d.getDate() - d.getDay());
+      return d;
+    }
+
+    function formatTime12h(timeStr) {
+      if (!timeStr) return '';
+      const [hStr, mStr] = timeStr.split(':');
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${mStr} ${ampm}`;
+    }
+
+    function formatTimeRange(start, end) {
+      if (!start) return '';
+      return end ? `${formatTime12h(start)} – ${formatTime12h(end)}` : formatTime12h(start);
+    }
+
+    function itemOccursOnDate(item, dateStr) {
+      if (!item || !item.startDate) return false;
+      if (dateStr < item.startDate) return false;
+      if (Array.isArray(item.excludedDates) && item.excludedDates.includes(dateStr)) return false;
+
+      const rec = item.recurrence || 'none';
+      if (rec === 'none') return dateStr === item.startDate;
+      if (rec === 'daily') return true;
+
+      const dayOfWeek = parseDateStr(dateStr).getDay();
+      if (rec === 'weekdays') return dayOfWeek >= 1 && dayOfWeek <= 5;
+      if (rec === 'weekends') return dayOfWeek === 0 || dayOfWeek === 6;
+      if (rec === 'weekly') {
+        return Array.isArray(item.weeklyDays) && item.weeklyDays.includes(dayOfWeek);
+      }
+      return false;
+    }
+
+    function getItemsForDate(dateStr, filterMember = state.filter, filterType = state.typeFilter) {
+      const chores = [];
+      const events = [];
+      const code = state.roomCode.toUpperCase();
+
+      for (const item of state.items) {
+        if (!itemOccursOnDate(item, dateStr)) continue;
+        const type = item.type || 'chore';
+        const a = item.assignee || 'family';
+        const members = a === 'both' ? ['javi', 'zeke'] : [a];
+
+        if (type === 'chore') {
+          if (filterType === 'event') continue;
+          for (const memberKey of members) {
+            if (filterMember !== 'all' && filterMember !== memberKey && memberKey !== 'family') continue;
+            const compKey = `${code}__${dateStr}__${item.id}__${memberKey}`;
+            chores.push({ item, kid: memberKey, memberKey, dateStr, completed: !!state.completions[compKey], compKey });
+          }
+        } else {
+          if (filterType === 'chore') continue;
+          for (const memberKey of members) {
+            if (filterMember !== 'all' && filterMember !== memberKey && memberKey !== 'family') continue;
+            const compKey = `${code}__${dateStr}__${item.id}__${memberKey}`;
+            events.push({ item, memberKey, dateStr, completed: !!state.completions[compKey], compKey });
+          }
+        }
+      }
+
+      events.sort((a, b) => (a.item.startTime || '99:99').localeCompare(b.item.startTime || '99:99'));
+      return { chores, events };
+    }
+
+    // =========================================================================
+    // 5. NON-BLOCKING FIREBASE SYNC WITH 4-SECOND WATCHDOG & LOCAL FALLBACK
+    // =========================================================================
+    function updateSyncBadge(status, text, detailText = '') {
+      const badge = document.getElementById('sync-badge');
+      const dot = document.getElementById('sync-dot');
+      document.getElementById('sync-text').textContent = text;
+      const settingsStatus = document.getElementById('settings-sync-status');
+
+      if (status === 'live') {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 cursor-pointer';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+        if (settingsStatus) settingsStatus.textContent = detailText || 'Live Cloud Sync';
+      } else if (status === 'connecting') {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 cursor-pointer';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse';
+        if (settingsStatus) settingsStatus.textContent = 'Connecting to Cloud...';
+      } else {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 cursor-pointer';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+        if (settingsStatus) settingsStatus.textContent = detailText || 'Local Mode (No Firebase config set)';
+      }
+    }
+
+    // Priority: (1) localStorage Settings/Quick-Connect, (2) window.CUSTOM_FIREBASE_CONFIG, (3) preview __firebase_config
+    function resolveFirebaseConfig() {
+      if (state.customFirebaseConfig && state.customFirebaseConfig.trim()) {
+        const parsed = parseFirebaseConfigInput(state.customFirebaseConfig);
+        if (parsed) return { config: parsed, source: 'custom' };
+      }
+      if (window.CUSTOM_FIREBASE_CONFIG && window.CUSTOM_FIREBASE_CONFIG.apiKey && window.CUSTOM_FIREBASE_CONFIG.projectId) {
+        return { config: window.CUSTOM_FIREBASE_CONFIG, source: 'custom' };
+      }
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        const parsed = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        if (parsed && parsed.apiKey) return { config: parsed, source: 'preview' };
+      }
+      return { config: null, source: 'none' };
+    }
+
+    function getCloudCollections() {
+      const code = state.roomCode.toUpperCase();
+      if (state.cloudSource === 'preview' && typeof __app_id !== 'undefined') {
+        return {
+          itemsCol: collection(state.db, 'artifacts', appId, 'public', 'data', 'family_items'),
+          compsCol: collection(state.db, 'artifacts', appId, 'public', 'data', 'family_completions'),
+          logsCol: collection(state.db, 'artifacts', appId, 'public', 'data', 'family_logs'),
+          itemDoc: (id) => doc(state.db, 'artifacts', appId, 'public', 'data', 'family_items', id),
+          compDoc: (id) => doc(state.db, 'artifacts', appId, 'public', 'data', 'family_completions', id),
+          logDoc: (id) => doc(state.db, 'artifacts', appId, 'public', 'data', 'family_logs', id),
+        };
+      }
+      return {
+        itemsCol: collection(state.db, 'familyCalendars', code, 'items'),
+        compsCol: collection(state.db, 'familyCalendars', code, 'completions'),
+        logsCol: collection(state.db, 'familyCalendars', code, 'logs'),
+        itemDoc: (id) => doc(state.db, 'familyCalendars', code, 'items', id),
+        compDoc: (id) => doc(state.db, 'familyCalendars', code, 'completions', id),
+        logDoc: (id) => doc(state.db, 'familyCalendars', code, 'logs', id),
+      };
+    }
+
+    function getFriendlyCloudError(err) {
+      const code = err?.code || '';
+      const msg = String(err?.message || '');
+      if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') {
+        return 'Auth Error: Enable Anonymous Sign-In in Firebase';
+      }
+      if (code === 'permission-denied' || msg.includes('Missing or insufficient permissions')) {
+        return 'Permission Error: Update Firestore Rules';
+      }
+      if (code === 'auth/invalid-api-key') {
+        return 'Config Error: Invalid Firebase API Key';
+      }
+      return 'Local Mode (Cloud offline)';
+    }
+
+    async function initCloudSync() {
+      // Clean up previous listeners if retrying or switching rooms
+      state.unsubs.forEach(fn => { try { fn(); } catch {} });
+      state.unsubs = [];
+      state.cloudConnected = false;
+
+      const resolved = resolveFirebaseConfig();
+      state.cloudSource = resolved.source;
+      state.activeConfig = resolved.config;
+
+      if (!resolved.config) {
+        updateSyncBadge('local', 'Local Mode • Setup Sync', 'Local Mode (No Firebase config set)');
+        return;
+      }
+
+      updateSyncBadge('connecting', 'Syncing...');
+
+      // 4-second watchdog timeout so the app NEVER hangs on Connecting
+      let settled = false;
+      const watchdog = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          state.cloudConnected = false;
+          updateSyncBadge('local', 'Local Mode • Setup Sync', 'Local Mode (Cloud timed out — check network/config)');
+        }
+      }, 4000);
+
+      try {
+        const appName = `fc_${resolved.config.projectId}_${String(resolved.config.apiKey).slice(-6)}`;
+        const existingApp = getApps().find(a => a.name === appName);
+        const app = existingApp || initializeApp(resolved.config, appName);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        state.db = db;
+
+        if (resolved.source === 'preview' && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          state.user = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          state.user = cred.user;
+        }
+
+        if (!state.user) {
+          clearTimeout(watchdog);
+          settled = true;
+          updateSyncBadge('local', 'Local Mode • Setup Sync', 'Auth Error: Anonymous sign-in unavailable');
+          return;
+        }
+
+        const { itemsCol, compsCol, logsCol } = getCloudCollections();
+        const projectLabel = `Live Cloud Sync (Project: ${resolved.config.projectId})`;
+
+        const handleSnapshotError = (err) => {
+          console.warn('Firestore snapshot fallback to Local Mode:', err);
+          clearTimeout(watchdog);
+          settled = true;
+          state.cloudConnected = false;
+          updateSyncBadge('local', 'Local Mode • Setup Sync', getFriendlyCloudError(err));
+        };
+
+        const unsubItems = onSnapshot(itemsCol, (snap) => {
+          clearTimeout(watchdog);
+          settled = true;
+          state.cloudConnected = true;
+          updateSyncBadge('live', 'Cloud Synced', projectLabel);
+
+          const cloudItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          if (cloudItems.length > 0) {
+            state.allItemsRaw = cloudItems;
+            applyRoomFilter();
+            safeWriteCache();
+            renderAll();
+          } else if (state.items.length === 0) {
+            seedStarterItems(false);
+          }
+        }, handleSnapshotError);
+
+        const unsubComps = onSnapshot(compsCol, (snap) => {
+          state.allCompletionsRaw = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          applyRoomFilter();
+          safeWriteCache();
+          renderAll();
+        }, handleSnapshotError);
+
+        const unsubLogs = onSnapshot(logsCol, (snap) => {
+          state.allLogsRaw = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          applyRoomFilter();
+          safeWriteCache();
+          if (!document.getElementById('log-modal').classList.contains('hidden')) {
+            renderEventLog();
+          }
+        }, handleSnapshotError);
+
+        state.unsubs.push(unsubItems, unsubComps, unsubLogs);
+      } catch (err) {
+        console.warn('Firebase init error, staying in Local Mode:', err);
+        clearTimeout(watchdog);
+        settled = true;
+        state.cloudConnected = false;
+        updateSyncBadge('local', 'Local Mode • Setup Sync', getFriendlyCloudError(err));
+      }
+    }
+
+    function resolveFirebaseConfig() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+      }
+      if (state.customFirebaseConfig && state.customFirebaseConfig.trim()) {
+        try {
+          return JSON.parse(state.customFirebaseConfig);
+        } catch {
+          return null;
+        }
+      }
+      return null;
+    }
+
+    async function initCloudSync() {
+      // Clean up previous listeners if retrying
+      state.unsubs.forEach(fn => { try { fn(); } catch {} });
+      state.unsubs = [];
+      state.cloudConnected = false;
+
+      const firebaseConfig = resolveFirebaseConfig();
+      if (!firebaseConfig) {
+        updateSyncBadge('local', 'Local Mode', 'Local Mode (Device Storage)');
+        return;
+      }
+
+      updateSyncBadge('connecting', 'Syncing...');
+
+      // 4-second watchdog timeout so the app NEVER hangs on Connecting
+      let settled = false;
+      const watchdog = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          state.cloudConnected = false;
+          updateSyncBadge('local', 'Local Mode', 'Local Mode (Cloud timed out)');
+        }
+      }, 4000);
+
+      try {
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        state.db = db;
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          state.user = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          state.user = cred.user;
+        }
+
+        if (!state.user) {
+          clearTimeout(watchdog);
+          settled = true;
+          updateSyncBadge('local', 'Local Mode', 'Local Mode (Auth unavailable)');
+          return;
+        }
+
+        // Flat top-level collections under artifacts/{appId}/public/data/
+        const itemsCol = collection(db, 'artifacts', appId, 'public', 'data', 'family_items');
+        const compsCol = collection(db, 'artifacts', appId, 'public', 'data', 'family_completions');
+        const logsCol = collection(db, 'artifacts', appId, 'public', 'data', 'family_logs');
+
+        const handleSnapshotError = (err) => {
+          console.warn('Firestore snapshot fallback to Local Mode:', err);
+          clearTimeout(watchdog);
+          settled = true;
+          state.cloudConnected = false;
+          updateSyncBadge('local', 'Local Mode', 'Local Mode (Cloud offline)');
+        };
+
+        const unsubItems = onSnapshot(itemsCol, (snap) => {
+          clearTimeout(watchdog);
+          settled = true;
+          state.cloudConnected = true;
+          updateSyncBadge('live', 'Cloud Live');
+
+          const cloudItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          if (cloudItems.length > 0) {
+            state.allItemsRaw = cloudItems;
+            applyRoomFilter();
+            safeWriteCache();
+            renderAll();
+          } else if (state.items.length === 0) {
+            seedStarterItems(false);
+          }
+        }, handleSnapshotError);
+
+        const unsubComps = onSnapshot(compsCol, (snap) => {
+          state.allCompletionsRaw = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          applyRoomFilter();
+          safeWriteCache();
+          renderAll();
+        }, handleSnapshotError);
+
+        const unsubLogs = onSnapshot(logsCol, (snap) => {
+          state.allLogsRaw = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          applyRoomFilter();
+          safeWriteCache();
+          if (!document.getElementById('log-modal').classList.contains('hidden')) {
+            renderEventLog();
+          }
+        }, handleSnapshotError);
+
+        state.unsubs.push(unsubItems, unsubComps, unsubLogs);
+      } catch (err) {
+        console.warn('Firebase init error, staying in Local Mode:', err);
+        clearTimeout(watchdog);
+        settled = true;
+        state.cloudConnected = false;
+        updateSyncBadge('local', 'Local Mode', 'Local Mode (Device Storage)');
+      }
+    }
+
+    function applyRoomFilter() {
+      const code = state.roomCode.toUpperCase();
+      state.items = state.allItemsRaw
+        .filter(c => (c.roomCode || 'BARNETT-FAMILY').toUpperCase() === code)
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+      const compMap = {};
+      for (const c of state.allCompletionsRaw) {
+        if ((c.roomCode || 'BARNETT-FAMILY').toUpperCase() === code && c.completed) {
+          const mKey = c.memberKey || c.kid;
+          compMap[`${code}__${c.dateStr}__${c.choreId}__${mKey}`] = true;
+        }
+      }
+      state.completions = compMap;
+
+      state.logs = state.allLogsRaw
+        .filter(l => (l.roomCode || 'BARNETT-FAMILY').toUpperCase() === code)
+        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    }
+
+    // =========================================================================
+    // 6. CRUD OPERATIONS & INDEPENDENT CHECK-OFF
+    // =========================================================================
+    async function recordEventLog({ action, category, actor, itemTitle, itemType, icon, targetDate }) {
+      const entry = {
+        roomCode: state.roomCode.toUpperCase(),
+        action,
+        category,
+        actor,
+        itemTitle,
+        itemType: itemType || 'chore',
+        icon: icon || 'star',
+        targetDate: targetDate || '',
+        timestamp: Date.now(),
+      };
+
+      const localId = 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      state.allLogsRaw.push({ id: localId, ...entry });
+      applyRoomFilter();
+      safeWriteCache();
+
+      if (state.cloudConnected && state.db && state.user) {
+        try {
+          await addDoc(getCloudCollections().logsCol, entry);
+        } catch (err) {
+          console.warn('Cloud log write error:', err);
+        }
+      }
+    }
+
+    async function clearAllLogs() {
+      const code = state.roomCode.toUpperCase();
+      const toDelete = [...state.logs];
+      state.allLogsRaw = state.allLogsRaw.filter(l => (l.roomCode || 'BARNETT-FAMILY').toUpperCase() !== code);
+      applyRoomFilter();
+      safeWriteCache();
+      renderEventLog();
+      showToast('Activity log cleared.');
+
+      if (state.cloudConnected && state.db && state.user) {
+        try {
+          const { logDoc } = getCloudCollections();
+          for (const l of toDelete) {
+            if (!String(l.id).startsWith('log_')) {
+              await deleteDoc(logDoc(l.id));
+            }
+          }
+        } catch (err) {
+          console.warn('Cloud clear log error:', err);
+        }
+      }
+    }
+
+    async function saveItemToCloud(data, existingId = null) {
+      const payload = {
+        ...data,
+        roomCode: state.roomCode.toUpperCase(),
+        updatedBy: state.activeParent,
+        updatedAt: Date.now(),
+      };
+      if (!existingId) {
+        payload.createdAt = Date.now();
+        payload.excludedDates = [];
+      }
+
+      if (existingId) {
+        const idx = state.allItemsRaw.findIndex(c => c.id === existingId);
+        if (idx >= 0) state.allItemsRaw[idx] = { ...state.allItemsRaw[idx], ...payload };
+      } else {
+        const tempId = 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        state.allItemsRaw.push({ id: tempId, ...payload });
+      }
+      applyRoomFilter();
+      safeWriteCache();
+      renderAll();
+
+      if (state.cloudConnected && state.db && state.user) {
+        try {
+          const { itemsCol, itemDoc } = getCloudCollections();
+          if (existingId && !String(existingId).startsWith('item_') && !String(existingId).startsWith('seed_')) {
+            await updateDoc(itemDoc(existingId), payload);
+          } else {
+            await addDoc(itemsCol, payload);
+          }
+        } catch (err) {
+          console.warn('Cloud save error:', err);
+        }
+      }
+
+      const typeLabel = data.type === 'event' ? 'event' : 'chore';
+      recordEventLog({
+        action: existingId ? `Edited ${typeLabel}` : `Added ${typeLabel}`,
+        category: 'edited',
+        actor: state.activeParent,
+        itemTitle: data.title,
+        itemType: data.type,
+        icon: data.icon,
+        targetDate: data.startDate,
+      });
+      showToast(existingId ? `${typeLabel === 'event' ? 'Event' : 'Chore'} updated!` : `${typeLabel === 'event' ? 'Event' : 'Chore'} added!`);
+    }
+
+    async function deleteItemFromCloud(item, dateStr, singleOnly) {
+      if (singleOnly) {
+        const excluded = Array.isArray(item.excludedDates) ? [...item.excludedDates] : [];
+        if (!excluded.includes(dateStr)) excluded.push(dateStr);
+        const idx = state.allItemsRaw.findIndex(c => c.id === item.id);
+        if (idx >= 0) state.allItemsRaw[idx] = { ...state.allItemsRaw[idx], excludedDates: excluded };
+      } else {
+        state.allItemsRaw = state.allItemsRaw.filter(c => c.id !== item.id);
+      }
+      applyRoomFilter();
+      safeWriteCache();
+      renderAll();
+
+      if (state.cloudConnected && state.db && state.user && !String(item.id).startsWith('item_') && !String(item.id).startsWith('seed_')) {
+        try {
+          const ref = getCloudCollections().itemDoc(item.id);
+          if (singleOnly) {
+            const excluded = Array.isArray(item.excludedDates) ? [...item.excludedDates] : [];
+            if (!excluded.includes(dateStr)) excluded.push(dateStr);
+            await updateDoc(ref, { excludedDates: excluded, updatedBy: state.activeParent, updatedAt: Date.now() });
+          } else {
+            await deleteDoc(ref);
+          }
+        } catch (err) {
+          console.warn('Cloud delete error:', err);
+        }
+      }
+
+      const typeLabel = (item.type || 'chore') === 'event' ? 'event' : 'chore';
+      recordEventLog({
+        action: singleOnly ? `Removed ${typeLabel} (${dateStr})` : `Deleted ${typeLabel}`,
+        category: 'deleted',
+        actor: state.activeParent,
+        itemTitle: item.title,
+        itemType: item.type || 'chore',
+        icon: item.icon || 'star',
+        targetDate: dateStr,
+      });
+      showToast(singleOnly ? 'Removed for this day.' : 'Deleted.');
+    }
+
+    async function toggleCompletion(dateStr, item, memberKey) {
+      const code = state.roomCode.toUpperCase();
+      const compKey = `${code}__${dateStr}__${item.id}__${memberKey}`;
+      const newVal = !state.completions[compKey];
+      const docId = compKey.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const actorMap = { javi: 'Javi', zeke: 'Zeke', mom: 'Mom', dad: 'Dad', family: 'Family' };
+      const actorName = actorMap[memberKey] || 'Family';
+      const itemType = item.type || 'chore';
+
+      // Independent per-key update: never affects any other chore or event
+      if (newVal) {
+        state.completions[compKey] = true;
+        const rec = {
+          id: docId,
+          roomCode: code,
+          dateStr,
+          choreId: item.id,
+          kid: memberKey,
+          memberKey,
+          completed: true,
+          updatedAt: Date.now(),
+        };
+        const idx = state.allCompletionsRaw.findIndex(c => c.id === docId);
+        if (idx >= 0) state.allCompletionsRaw[idx] = rec;
+        else state.allCompletionsRaw.push(rec);
+      } else {
+        delete state.completions[compKey];
+        state.allCompletionsRaw = state.allCompletionsRaw.filter(c => c.id !== docId);
+      }
+
+      safeWriteCache();
+      renderAll();
+      if (!document.getElementById('day-modal').classList.contains('hidden')) {
+        renderDayModal(state.selectedDateStr);
+      }
+
+      if (newVal) {
+        if (itemType === 'chore' && (memberKey === 'javi' || memberKey === 'zeke')) {
+          const kidDayChores = getItemsForDate(dateStr, memberKey, 'chore').chores;
+          const allDone = kidDayChores.length > 0 && kidDayChores.every(c => c.completed);
+          triggerConfetti(allDone ? 70 : 24);
+          if (allDone) showToast(`🎉 Awesome job ${actorName}! All chores done!`);
+        } else {
+          triggerConfetti(22);
+        }
+      }
+
+      recordEventLog({
+        action: newVal ? `Completed ${itemType}` : `Unchecked ${itemType}`,
+        category: 'completed',
+        actor: actorName,
+        itemTitle: item.title,
+        itemType,
+        icon: item.icon || 'star',
+        targetDate: dateStr,
+      });
+
+      if (state.cloudConnected && state.db && state.user) {
+        try {
+          const docRef = getCloudCollections().compDoc(docId);
+          if (newVal) {
+            await setDoc(docRef, {
+              roomCode: code,
+              dateStr,
+              choreId: item.id,
+              kid: memberKey,
+              memberKey,
+              completed: true,
+              updatedAt: Date.now(),
+            });
+          } else {
+            await deleteDoc(docRef);
+          }
+        } catch (err) {
+          console.warn('Cloud completion sync error:', err);
+        }
+      }
+    }
+
+    async function seedStarterItems(localOnly = true) {
+      const startOfMonth = formatDateStr(new Date(state.currentYear, state.currentMonth, 1));
+      const starters = [
+        { type: 'chore', title: 'Make Bed', icon: 'bed', stars: 1, assignee: 'both', startDate: startOfMonth, recurrence: 'daily', weeklyDays: [], notes: 'Pull up blanket & fluff pillow.' },
+        { type: 'chore', title: 'Take a Shower', icon: 'shower', stars: 1, assignee: 'both', startDate: startOfMonth, recurrence: 'daily', weeklyDays: [], notes: 'Evening shower before bed.' },
+        { type: 'chore', title: 'Scoop Cat Litter Box', icon: 'litterbox', stars: 2, assignee: 'javi', startDate: startOfMonth, recurrence: 'daily', weeklyDays: [], notes: 'Check food & water bowls too.' },
+        { type: 'chore', title: 'Vacuum Living Room', icon: 'vacuum', stars: 2, assignee: 'zeke', startDate: startOfMonth, recurrence: 'weekends', weeklyDays: [], notes: 'Pick up toys before vacuuming.' },
+        { type: 'event', title: 'Karate Practice', icon: 'karate', stars: 1, assignee: 'javi', startDate: startOfMonth, startTime: '16:30', endTime: '17:30', recurrence: 'weekly', weeklyDays: [2, 4], notes: 'Dojo — bring belt & water bottle.' },
+        { type: 'event', title: 'Swimming Lesson', icon: 'swim', stars: 1, assignee: 'zeke', startDate: startOfMonth, startTime: '17:00', endTime: '18:00', recurrence: 'weekly', weeklyDays: [1, 3], notes: 'Community Pool — pack goggles & towel.' },
+      ];
+
+      for (const s of starters) {
+        if (localOnly) {
+          state.allItemsRaw.push({
+            id: 'seed_' + Math.random().toString(36).slice(2, 9),
+            ...s,
+            roomCode: state.roomCode.toUpperCase(),
+            updatedBy: 'Mom',
+            createdAt: Date.now(),
+            excludedDates: [],
+          });
+        } else {
+          await saveItemToCloud(s);
+        }
+      }
+      if (localOnly) {
+        applyRoomFilter();
+        safeWriteCache();
+        renderAll();
+      }
+    }
+
+    // =========================================================================
+    // 7. RENDERING: MONTH, WEEK, DAY, DAY MODAL & EVENT LOG
+    // =========================================================================
+    function renderAll() {
+      updateViewButtons();
+      updatePeriodLabel();
+      renderPeriodStats();
+
+      document.getElementById('month-view-container').classList.toggle('hidden', state.view !== 'month');
+      document.getElementById('week-view-container').classList.toggle('hidden', state.view !== 'week');
+      document.getElementById('week-view-container').classList.toggle('grid', state.view === 'week');
+      document.getElementById('day-view-container').classList.toggle('hidden', state.view !== 'day');
+      document.getElementById('day-view-container').classList.toggle('flex', state.view === 'day');
+
+      if (state.view === 'month') renderMonthGrid();
+      if (state.view === 'week') renderWeekView();
+      if (state.view === 'day') renderDayView();
+
+      if (!document.getElementById('day-modal').classList.contains('hidden')) {
+        renderDayModal(state.selectedDateStr);
+      }
+    }
+
+    function updateViewButtons() {
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        const active = btn.dataset.view === state.view;
+        btn.className = active
+          ? 'view-btn px-2.5 sm:px-3 py-1 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition'
+          : 'view-btn px-2.5 sm:px-3 py-1 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+      });
+    }
+
+    function updatePeriodLabel() {
+      const labelEl = document.getElementById('current-period-label');
+      if (state.view === 'month') {
+        labelEl.textContent = new Date(state.currentYear, state.currentMonth, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      } else if (state.view === 'week') {
+        const start = getStartOfWeek(parseDateStr(state.selectedDateStr));
+        const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+        const sStr = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const eStr = end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        labelEl.textContent = `${sStr} – ${eStr}`;
+      } else {
+        labelEl.textContent = parseDateStr(state.selectedDateStr).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      }
+    }
+
+    function renderPeriodStats() {
+      let dates = [];
+      if (state.view === 'week') {
+        const start = getStartOfWeek(parseDateStr(state.selectedDateStr));
+        for (let i = 0; i < 7; i++) {
+          dates.push(formatDateStr(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i)));
+        }
+      } else if (state.view === 'day') {
+        dates.push(state.selectedDateStr);
+      } else {
+        const daysInMonth = new Date(state.currentYear, state.currentMonth + 1, 0).getDate();
+        for (let d = 1; d <= daysInMonth; d++) {
+          dates.push(formatDateStr(new Date(state.currentYear, state.currentMonth, d)));
+        }
+      }
+
+      let javiTotal = 0, javiDone = 0, javiStars = 0;
+      let zekeTotal = 0, zekeDone = 0, zekeStars = 0;
+
+      for (const dateStr of dates) {
+        const { chores } = getItemsForDate(dateStr, 'all', 'chore');
+        for (const c of chores) {
+          const pts = Number(c.item.stars) || 1;
+          if (c.kid === 'javi') {
+            javiTotal++;
+            if (c.completed) { javiDone++; javiStars += pts; }
+          } else if (c.kid === 'zeke') {
+            zekeTotal++;
+            if (c.completed) { zekeDone++; zekeStars += pts; }
+          }
+        }
+      }
+
+      const periodWord = state.view === 'week' ? 'this week' : state.view === 'day' ? 'today' : 'this month';
+      const jPct = javiTotal ? Math.round((javiDone / javiTotal) * 100) : 0;
+      const zPct = zekeTotal ? Math.round((zekeDone / zekeTotal) * 100) : 0;
+
+      document.getElementById('javi-period-stars').textContent = javiStars;
+      document.getElementById('javi-period-bar').style.width = `${jPct}%`;
+      document.getElementById('javi-period-text').textContent = `${javiDone} of ${javiTotal} chores ${periodWord}`;
+
+      document.getElementById('zeke-period-stars').textContent = zekeStars;
+      document.getElementById('zeke-period-bar').style.width = `${zPct}%`;
+      document.getElementById('zeke-period-text').textContent = `${zekeDone} of ${zekeTotal} chores ${periodWord}`;
+    }
+
+    function renderMonthGrid() {
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+
+      const firstDayOfMonth = new Date(state.currentYear, state.currentMonth, 1);
+      const gridStartDate = new Date(state.currentYear, state.currentMonth, 1 - firstDayOfMonth.getDay());
+      const todayStr = formatDateStr(new Date());
+
+      for (let i = 0; i < 42; i++) {
+        const cellDate = new Date(gridStartDate.getFullYear(), gridStartDate.getMonth(), gridStartDate.getDate() + i);
+        const dateStr = formatDateStr(cellDate);
+        const isCurrentMonth = cellDate.getMonth() === state.currentMonth;
+        const isToday = dateStr === todayStr;
+
+        const { chores, events } = getItemsForDate(dateStr);
+        const combined = [
+          ...events.map(e => ({ kind: 'event', data: e })),
+          ...chores.map(c => ({ kind: 'chore', data: c })),
+        ];
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = `group relative text-left p-1.5 sm:p-2 min-h-[82px] sm:min-h-[126px] flex flex-col justify-start transition hover:bg-blue-50/40 dark:hover:bg-slate-800/60 focus:outline-none ${
+          isCurrentMonth ? 'bg-white dark:bg-slate-900' : 'bg-slate-50/70 dark:bg-slate-950/60 text-slate-400 dark:text-slate-600'
+        }`;
+        cell.onclick = () => openDayModal(dateStr);
+
+        const topRow = document.createElement('div');
+        topRow.className = 'w-full flex items-center justify-between mb-1';
+        topRow.innerHTML = `
+          <span class="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full text-xs sm:text-sm font-bold ${
+            isToday
+              ? 'bg-blue-600 text-white shadow-sm'
+              : isCurrentMonth ? 'text-slate-800 dark:text-slate-100' : 'text-slate-400 dark:text-slate-600'
+          }">${cellDate.getDate()}</span>
+          ${combined.length > 0 ? `<span class="hidden sm:inline text-[10px] font-bold text-slate-400 dark:text-slate-500">${combined.filter(x => x.data.completed).length}/${combined.length}</span>` : ''}
+        `;
+        cell.appendChild(topRow);
+
+        const pillsWrap = document.createElement('div');
+        pillsWrap.className = 'hidden sm:flex flex-col gap-1 w-full overflow-hidden';
+        const maxVisible = 3;
+        combined.slice(0, maxVisible).forEach(entry => {
+          const pill = document.createElement('div');
+          if (entry.kind === 'event') {
+            const evObj = entry.data;
+            const ev = evObj.item;
+            pill.className = `flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-bold truncate border ${
+              evObj.completed
+                ? 'bg-slate-100 dark:bg-slate-800/70 text-slate-400 dark:text-slate-500 border-slate-200 dark:border-slate-700 line-through'
+                : 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-800'
+            }`;
+            pill.innerHTML = `
+              <span class="w-3.5 h-3.5 shrink-0 inline-flex">${getIconSvg(ev.icon)}</span>
+              <span class="truncate">${ev.startTime ? formatTime12h(ev.startTime).replace(':00', '') + ' ' : ''}${escapeHtml(ev.title)}</span>
+              ${evObj.completed ? '<span class="ml-auto text-emerald-600 dark:text-emerald-400">✓</span>' : ''}
+            `;
+          } else {
+            const c = entry.data;
+            const isJavi = c.kid === 'javi';
+            const isZeke = c.kid === 'zeke';
+            pill.className = `flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-semibold truncate border ${
+              c.completed
+                ? 'bg-slate-100 dark:bg-slate-800/70 text-slate-400 dark:text-slate-500 border-slate-200 dark:border-slate-700 line-through'
+                : isJavi
+                  ? 'bg-javi-50 dark:bg-javi-950/40 text-javi-700 dark:text-javi-300 border-javi-200 dark:border-javi-800'
+                  : isZeke
+                    ? 'bg-zeke-50 dark:bg-zeke-950/40 text-zeke-700 dark:text-zeke-300 border-zeke-200 dark:border-zeke-800'
+                    : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+            }`;
+            pill.innerHTML = `
+              <span class="w-3.5 h-3.5 shrink-0 inline-flex">${isJavi ? DRAGON_SVG() : isZeke ? BEAR_SVG() : getIconSvg(c.item.icon)}</span>
+              <span class="truncate">${escapeHtml(c.item.title)}</span>
+              ${c.completed ? '<span class="ml-auto text-emerald-600 dark:text-emerald-400">✓</span>' : ''}
+            `;
+          }
+          pillsWrap.appendChild(pill);
+        });
+
+        if (combined.length > maxVisible) {
+          const more = document.createElement('div');
+          more.className = 'text-[10px] font-bold text-slate-500 dark:text-slate-400 pl-1';
+          more.textContent = `+${combined.length - maxVisible} more`;
+          pillsWrap.appendChild(more);
+        }
+        cell.appendChild(pillsWrap);
+
+        // Mobile Compact Badges
+        const mobWrap = document.createElement('div');
+        mobWrap.className = 'flex sm:hidden flex-wrap items-center gap-1 mt-auto pt-1';
+        const javiChores = chores.filter(c => c.kid === 'javi');
+        const zekeChores = chores.filter(c => c.kid === 'zeke');
+        if (events.length > 0) {
+          mobWrap.innerHTML += `<span class="inline-flex items-center gap-0.5 px-1 py-0.5 rounded text-[10px] font-bold bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200">📅${events.length}</span>`;
+        }
+        if (javiChores.length > 0) {
+          const done = javiChores.every(c => c.completed);
+          mobWrap.innerHTML += `<span class="inline-flex items-center gap-0.5 px-1 py-0.5 rounded text-[10px] font-bold ${done ? 'bg-emerald-500 text-white' : 'bg-javi-50 dark:bg-javi-950/60 text-javi-700 dark:text-javi-300'}"><span class="w-3 h-3 inline-flex">${DRAGON_SVG()}</span>${done ? '✓' : javiChores.filter(c => c.completed).length + '/' + javiChores.length}</span>`;
+        }
+        if (zekeChores.length > 0) {
+          const done = zekeChores.every(c => c.completed);
+          mobWrap.innerHTML += `<span class="inline-flex items-center gap-0.5 px-1 py-0.5 rounded text-[10px] font-bold ${done ? 'bg-blue-600 text-white' : 'bg-zeke-50 dark:bg-zeke-950/60 text-zeke-700 dark:text-zeke-300'}"><span class="w-3 h-3 inline-flex">${BEAR_SVG()}</span>${done ? '✓' : zekeChores.filter(c => c.completed).length + '/' + zekeChores.length}</span>`;
+        }
+        cell.appendChild(mobWrap);
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderWeekView() {
+      const container = document.getElementById('week-view-container');
+      container.innerHTML = '';
+
+      const start = getStartOfWeek(parseDateStr(state.selectedDateStr));
+      const todayStr = formatDateStr(new Date());
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        const dateStr = formatDateStr(d);
+        const isToday = dateStr === todayStr;
+        const { chores, events } = getItemsForDate(dateStr);
+
+        const totalCount = chores.length + events.length;
+        const doneCount = chores.filter(c => c.completed).length + events.filter(e => e.completed).length;
+        const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
+
+        const card = document.createElement('div');
+        card.className = `bg-white dark:bg-slate-900 rounded-2xl border flex flex-col overflow-hidden shadow-sm transition ${
+          isToday ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-slate-200 dark:border-slate-800'
+        }`;
+
+        const header = document.createElement('div');
+        header.className = `px-3.5 py-2.5 border-b flex items-center justify-between ${
+          isToday
+            ? 'bg-blue-50/80 dark:bg-blue-950/50 border-blue-200 dark:border-blue-900'
+            : 'bg-slate-50/80 dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+        }`;
+        header.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-extrabold ${
+              isToday ? 'bg-blue-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700'
+            }">${d.getDate()}</span>
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-wider ${isToday ? 'text-blue-700 dark:text-blue-300' : 'text-slate-700 dark:text-slate-200'}">${d.toLocaleDateString('en-US', { weekday: 'short' })}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">${d.toLocaleDateString('en-US', { month: 'short' })} &bull; ${doneCount}/${totalCount} done</p>
+            </div>
+          </div>
+          ${state.parentMode ? `<button type="button" data-add-date="${dateStr}" class="week-add-btn p-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 active:scale-95 transition" title="Add item"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg></button>` : ''}
+        `;
+        card.appendChild(header);
+
+        if (totalCount > 0) {
+          const barWrap = document.createElement('div');
+          barWrap.className = 'w-full h-1.5 bg-slate-100 dark:bg-slate-800';
+          barWrap.innerHTML = `<div class="h-full bg-gradient-to-r from-emerald-500 to-blue-500 transition-all duration-500" style="width: ${pct}%"></div>`;
+          card.appendChild(barWrap);
+        }
+
+        const body = document.createElement('div');
+        body.className = 'p-2.5 space-y-2 flex-1';
+
+        if (totalCount === 0) {
+          body.innerHTML = `<p class="text-xs text-slate-400 dark:text-slate-500 italic text-center py-4">No chores or events</p>`;
+        } else {
+          events.forEach(evObj => {
+            const ev = evObj.item;
+            const el = document.createElement('div');
+            el.className = `p-2 rounded-xl border flex items-start gap-2 transition ${
+              evObj.completed
+                ? 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800 opacity-75'
+                : 'border-amber-200 dark:border-amber-800/80 bg-amber-50/70 dark:bg-amber-950/40'
+            }`;
+
+            const cb = document.createElement('button');
+            cb.type = 'button';
+            cb.className = `mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition active:scale-90 ${
+              evObj.completed
+                ? 'bg-amber-500 border-amber-500 text-white check-pop'
+                : 'border-amber-400 dark:border-amber-600 bg-white dark:bg-slate-800'
+            }`;
+            cb.innerHTML = evObj.completed ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : '';
+            cb.onclick = () => toggleCompletion(dateStr, ev, evObj.memberKey);
+
+            const info = document.createElement('div');
+            info.className = 'flex-1 min-w-0 cursor-pointer';
+            info.onclick = () => toggleCompletion(dateStr, ev, evObj.memberKey);
+            info.innerHTML = `
+              <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-5 h-5 rounded-full shrink-0 inline-flex">${getIconSvg(ev.icon)}</span>
+                  <p class="text-xs font-extrabold truncate ${evObj.completed ? 'line-through text-slate-400 dark:text-slate-500' : 'text-amber-950 dark:text-amber-200'}">${escapeHtml(ev.title)}</p>
+                </div>
+                ${renderAssigneeMiniBadge(evObj.memberKey)}
+              </div>
+              ${ev.startTime ? `<p class="text-[11px] font-bold text-amber-700 dark:text-amber-400 mt-0.5">🕒 ${formatTimeRange(ev.startTime, ev.endTime)}</p>` : ''}
+            `;
+
+            el.appendChild(cb);
+            el.appendChild(info);
+            if (state.parentMode) {
+              const editBtn = document.createElement('button');
+              editBtn.type = 'button';
+              editBtn.className = 'p-1 rounded text-slate-400 hover:text-blue-600 dark:hover:text-blue-400';
+              editBtn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>';
+              editBtn.onclick = (e) => { e.stopPropagation(); openItemModal(ev, dateStr); };
+              el.appendChild(editBtn);
+            }
+            body.appendChild(el);
+          });
+
+          chores.forEach(c => {
+            const isJavi = c.kid === 'javi';
+            const isZeke = c.kid === 'zeke';
+            const row = document.createElement('div');
+            row.className = `p-2 rounded-xl border flex items-center gap-2 transition ${
+              c.completed
+                ? 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800 opacity-75'
+                : isJavi
+                  ? 'bg-javi-50/50 dark:bg-javi-950/30 border-javi-200 dark:border-javi-900'
+                  : isZeke
+                    ? 'bg-zeke-50/50 dark:bg-zeke-950/30 border-zeke-200 dark:border-zeke-900'
+                    : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'
+            }`;
+
+            const cb = document.createElement('button');
+            cb.type = 'button';
+            cb.className = `w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition active:scale-90 ${
+              c.completed
+                ? (isJavi ? 'bg-emerald-500 border-emerald-500 text-white check-pop' : 'bg-blue-600 border-blue-600 text-white check-pop')
+                : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800'
+            }`;
+            cb.innerHTML = c.completed ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : '';
+            cb.onclick = () => toggleCompletion(dateStr, c.item, c.memberKey);
+
+            const info = document.createElement('div');
+            info.className = 'flex-1 min-w-0 cursor-pointer';
+            info.onclick = () => toggleCompletion(dateStr, c.item, c.memberKey);
+            info.innerHTML = `
+              <div class="flex items-center gap-1.5">
+                <span class="w-4 h-4 shrink-0 inline-flex">${getIconSvg(c.item.icon)}</span>
+                <p class="text-xs font-bold truncate ${c.completed ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(c.item.title)}</p>
+              </div>
+            `;
+
+            const badge = document.createElement('span');
+            badge.className = 'shrink-0 inline-flex';
+            badge.innerHTML = renderAssigneeMiniBadge(c.memberKey);
+
+            row.appendChild(cb);
+            row.appendChild(info);
+            row.appendChild(badge);
+
+            if (state.parentMode) {
+              const editBtn = document.createElement('button');
+              editBtn.type = 'button';
+              editBtn.className = 'p-1 rounded text-slate-400 hover:text-blue-600 dark:hover:text-blue-400';
+              editBtn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>';
+              editBtn.onclick = (e) => { e.stopPropagation(); openItemModal(c.item, dateStr); };
+              row.appendChild(editBtn);
+            }
+            body.appendChild(row);
+          });
+        }
+
+        card.appendChild(body);
+        container.appendChild(card);
+      }
+
+      container.querySelectorAll('.week-add-btn').forEach(btn => {
+        btn.onclick = () => openItemModal(null, btn.dataset.addDate);
+      });
+    }
+
+    function renderDayView() {
+      const container = document.getElementById('day-view-container');
+      container.innerHTML = '';
+      buildDayContentHTML(container, state.selectedDateStr);
+    }
+
+    function openDayModal(dateStr) {
+      state.selectedDateStr = dateStr;
+      renderDayModal(dateStr);
+      document.getElementById('day-modal').classList.remove('hidden');
+    }
+
+    function renderDayModal(dateStr) {
+      const d = parseDateStr(dateStr);
+      document.getElementById('day-modal-weekday').textContent = d.toLocaleDateString('en-US', { weekday: 'long' });
+      document.getElementById('day-modal-title').textContent = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      const addBtn = document.getElementById('btn-day-add-item');
+      addBtn.classList.toggle('hidden', !state.parentMode);
+      addBtn.classList.toggle('inline-flex', state.parentMode);
+
+      const body = document.getElementById('day-modal-body');
+      body.innerHTML = '';
+      buildDayContentHTML(body, dateStr);
+    }
+
+    function buildDayContentHTML(container, dateStr) {
+      const { chores, events } = getItemsForDate(dateStr);
+
+      // 1. Scheduled Events
+      if (events.length > 0) {
+        const evSec = document.createElement('div');
+        evSec.className = 'rounded-2xl border border-amber-200 dark:border-amber-800/80 bg-amber-50/50 dark:bg-amber-950/30 p-3.5 sm:p-4 space-y-2.5';
+        const evDone = events.filter(e => e.completed).length;
+        evSec.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center gap-1.5">📅 Scheduled Events</h4>
+            <span class="text-xs font-bold text-amber-700 dark:text-amber-400">${evDone}/${events.length} done</span>
+          </div>
+        `;
+        events.forEach(evObj => {
+          const ev = evObj.item;
+          const row = document.createElement('div');
+          row.className = `flex items-start gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border transition shadow-xs ${
+            evObj.completed ? 'border-slate-200 dark:border-slate-800 opacity-75' : 'border-amber-200 dark:border-amber-800/70'
+          }`;
+
+          const cbBtn = document.createElement('button');
+          cbBtn.type = 'button';
+          cbBtn.className = `mt-0.5 w-7 h-7 rounded-lg border-2 flex items-center justify-center shrink-0 transition active:scale-90 ${
+            evObj.completed
+              ? 'bg-amber-500 border-amber-500 text-white check-pop'
+              : 'border-amber-400 dark:border-amber-600 bg-slate-50 dark:bg-slate-800'
+          }`;
+          cbBtn.innerHTML = evObj.completed ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : '';
+          cbBtn.onclick = () => toggleCompletion(dateStr, ev, evObj.memberKey);
+
+          const info = document.createElement('div');
+          info.className = 'flex-1 min-w-0 cursor-pointer';
+          info.onclick = () => toggleCompletion(dateStr, ev, evObj.memberKey);
+          info.innerHTML = `
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="w-7 h-7 rounded-full shrink-0 inline-flex">${getIconSvg(ev.icon)}</span>
+              <p class="text-sm font-extrabold ${evObj.completed ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${escapeHtml(ev.title)}</p>
+              ${renderAssigneePill(evObj.memberKey)}
+            </div>
+            ${ev.startTime ? `<p class="text-xs font-bold text-amber-700 dark:text-amber-400 mt-1">🕒 ${formatTimeRange(ev.startTime, ev.endTime)}</p>` : ''}
+            ${ev.notes ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(ev.notes)}</p>` : ''}
+          `;
+
+          row.appendChild(cbBtn);
+          row.appendChild(info);
+          if (state.parentMode) row.appendChild(buildParentActionButtons(ev, dateStr));
+          evSec.appendChild(row);
+        });
+        container.appendChild(evSec);
+      }
+
+      // 2. Chores grouped by Javi, Zeke, and Other/Parents
+      if (state.typeFilter !== 'event') {
+        const groups = [];
+        if (state.filter === 'all' || state.filter === 'javi') groups.push({ key: 'javi', label: "Javi's Chores", isJavi: true });
+        if (state.filter === 'all' || state.filter === 'zeke') groups.push({ key: 'zeke', label: "Zeke's Chores", isZeke: true });
+
+        groups.forEach(g => {
+          const kidChores = chores.filter(c => c.kid === g.key);
+          const doneCount = kidChores.filter(c => c.completed).length;
+          const pct = kidChores.length ? Math.round((doneCount / kidChores.length) * 100) : 0;
+
+          const sec = document.createElement('div');
+          sec.className = `rounded-2xl border p-3.5 sm:p-4 ${
+            g.isJavi
+              ? 'bg-javi-50/40 dark:bg-javi-950/20 border-javi-200 dark:border-javi-900'
+              : 'bg-zeke-50/40 dark:bg-zeke-950/20 border-zeke-200 dark:border-zeke-900'
+          }`;
+
+          sec.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border ${g.isJavi ? 'border-javi-200 dark:border-javi-800' : 'border-zeke-200 dark:border-zeke-800'} p-0.5">${g.isJavi ? DRAGON_SVG() : BEAR_SVG()}</div>
+                <div>
+                  <h4 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">${g.label}</h4>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">${doneCount} of ${kidChores.length} completed</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${
+                pct === 100 && kidChores.length > 0
+                  ? 'bg-emerald-500 text-white'
+                  : g.isJavi ? 'bg-javi-100 dark:bg-javi-900/60 text-javi-700 dark:text-javi-300' : 'bg-zeke-100 dark:bg-zeke-900/60 text-zeke-700 dark:text-zeke-300'
+              }">${pct === 100 && kidChores.length > 0 ? '⭐ All Done!' : pct + '%'}</span>
+            </div>
+            <div class="w-full h-2 rounded-full ${g.isJavi ? 'bg-javi-100 dark:bg-slate-800' : 'bg-zeke-100 dark:bg-slate-800'} overflow-hidden mb-3">
+              <div class="h-full rounded-full transition-all duration-500 ${g.isJavi ? 'bg-emerald-500' : 'bg-blue-500'}" style="width: ${pct}%"></div>
+            </div>
+          `;
+
+          const list = document.createElement('div');
+          list.className = 'space-y-2';
+
+          if (kidChores.length === 0) {
+            list.innerHTML = `<p class="text-xs text-slate-400 dark:text-slate-500 italic py-2 text-center">No chores scheduled.</p>`;
+          } else {
+            kidChores.forEach(c => {
+              const row = document.createElement('div');
+              row.className = `flex items-start gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border transition shadow-xs ${
+                c.completed ? 'border-slate-200 dark:border-slate-800 opacity-75' : g.isJavi ? 'border-javi-200 dark:border-javi-800' : 'border-zeke-200 dark:border-zeke-800'
+              }`;
+
+              const cbBtn = document.createElement('button');
+              cbBtn.type = 'button';
+              cbBtn.className = `mt-0.5 w-7 h-7 rounded-lg border-2 flex items-center justify-center shrink-0 transition active:scale-90 ${
+                c.completed
+                  ? (g.isJavi ? 'bg-emerald-500 border-emerald-500 text-white check-pop' : 'bg-blue-600 border-blue-600 text-white check-pop')
+                  : 'border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800'
+              }`;
+              cbBtn.innerHTML = c.completed ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : '';
+              cbBtn.onclick = () => toggleCompletion(dateStr, c.item, c.memberKey);
+
+              const info = document.createElement('div');
+              info.className = 'flex-1 min-w-0 cursor-pointer';
+              info.onclick = () => toggleCompletion(dateStr, c.item, c.memberKey);
+              info.innerHTML = `
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 shrink-0 inline-flex">${getIconSvg(c.item.icon)}</span>
+                  <p class="text-sm font-bold ${c.completed ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(c.item.title)}</p>
+                  <span class="text-[11px] font-bold text-amber-500">⭐${Number(c.item.stars) || 1}</span>
+                </div>
+                ${c.item.notes ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(c.item.notes)}</p>` : ''}
+              `;
+
+              row.appendChild(cbBtn);
+              row.appendChild(info);
+              if (state.parentMode) row.appendChild(buildParentActionButtons(c.item, dateStr));
+              list.appendChild(row);
+            });
+          }
+          sec.appendChild(list);
+          container.appendChild(sec);
+        });
+
+        // Family / Mom / Dad chores if any
+        const otherChores = chores.filter(c => c.kid !== 'javi' && c.kid !== 'zeke');
+        if (otherChores.length > 0) {
+          const sec = document.createElement('div');
+          sec.className = 'rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 p-3.5 sm:p-4 space-y-2';
+          sec.innerHTML = `<h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-400">Family &amp; Parent Chores</h4>`;
+          otherChores.forEach(c => {
+            const row = document.createElement('div');
+            row.className = `flex items-start gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${c.completed ? 'opacity-75' : ''}`;
+            const cbBtn = document.createElement('button');
+            cbBtn.type = 'button';
+            cbBtn.className = `mt-0.5 w-7 h-7 rounded-lg border-2 flex items-center justify-center shrink-0 transition active:scale-90 ${
+              c.completed ? 'bg-indigo-600 border-indigo-600 text-white check-pop' : 'border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800'
+            }`;
+            cbBtn.innerHTML = c.completed ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : '';
+            cbBtn.onclick = () => toggleCompletion(dateStr, c.item, c.memberKey);
+
+            const info = document.createElement('div');
+            info.className = 'flex-1 min-w-0 cursor-pointer';
+            info.onclick = () => toggleCompletion(dateStr, c.item, c.memberKey);
+            info.innerHTML = `
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 shrink-0 inline-flex">${getIconSvg(c.item.icon)}</span>
+                <p class="text-sm font-bold ${c.completed ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(c.item.title)}</p>
+                ${renderAssigneePill(c.memberKey)}
+              </div>
+              ${c.item.notes ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(c.item.notes)}</p>` : ''}
+            `;
+            row.appendChild(cbBtn);
+            row.appendChild(info);
+            if (state.parentMode) row.appendChild(buildParentActionButtons(c.item, dateStr));
+            sec.appendChild(row);
+          });
+          container.appendChild(sec);
+        }
+      }
+    }
+
+    function buildParentActionButtons(item, dateStr) {
+      const actions = document.createElement('div');
+      actions.className = 'flex items-center gap-1 shrink-0';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 transition';
+      editBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>';
+      editBtn.onclick = () => openItemModal(item, dateStr);
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 hover:text-rose-600 transition';
+      delBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>';
+      delBtn.onclick = () => openDeleteConfirm(item, dateStr);
+
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+      return actions;
+    }
+
+    function renderAssigneeMiniBadge(assignee) {
+      if (assignee === 'javi') return `<span class="w-4 h-4 inline-flex shrink-0" title="Javi">${DRAGON_SVG()}</span>`;
+      if (assignee === 'zeke') return `<span class="w-4 h-4 inline-flex shrink-0" title="Zeke">${BEAR_SVG()}</span>`;
+      if (assignee === 'both') return `<span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-300">Kids</span>`;
+      if (assignee === 'mom') return `<span class="text-[10px]" title="Mom">👩</span>`;
+      if (assignee === 'dad') return `<span class="text-[10px]" title="Dad">👨</span>`;
+      return `<span class="text-[10px]" title="Family">🏠</span>`;
+    }
+
+    function renderAssigneePill(assignee) {
+      const map = { javi: 'Javi', zeke: 'Zeke', both: 'Both Kids', family: 'Whole Family', mom: 'Mom', dad: 'Dad' };
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${map[assignee] || 'Family'}</span>`;
+    }
+
+    function renderEventLog() {
+      const list = document.getElementById('log-list');
+      const actionFilter = document.getElementById('log-filter-action').value;
+      const actorFilter = document.getElementById('log-filter-actor').value;
+
+      const filtered = state.logs.filter(l => {
+        if (actionFilter !== 'all' && l.category !== actionFilter) return false;
+        if (actorFilter !== 'all' && l.actor !== actorFilter) return false;
+        return true;
+      });
+
+      document.getElementById('log-count-badge').textContent = `${filtered.length} ${filtered.length === 1 ? 'entry' : 'entries'}`;
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p class="text-sm text-slate-400 dark:text-slate-500 text-center py-8 italic">No activity recorded yet.</p>`;
+        return;
+      }
+
+      list.innerHTML = filtered.slice(0, 100).map(l => {
+        const dt = new Date(l.timestamp);
+        const timeStr = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' • ' + dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        const badgeCls = l.category === 'completed'
+          ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
+          : l.category === 'deleted'
+            ? 'bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300'
+            : 'bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300';
+
+        return `
+          <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+            <span class="w-8 h-8 rounded-full shrink-0 inline-flex mt-0.5">${getIconSvg(l.icon)}</span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center flex-wrap gap-1.5">
+                <span class="text-xs font-extrabold text-slate-900 dark:text-white">${escapeHtml(l.actor)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${escapeHtml(l.action)}</span>
+                <span class="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">"${escapeHtml(l.itemTitle)}"</span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                ${timeStr}${l.targetDate ? ` &bull; For ${l.targetDate}` : ''}
+              </p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // =========================================================================
+    // 8. MODAL HELPERS & PARENT MODE UI
+    // =========================================================================
+    function openItemModal(existing = null, defaultDateStr = state.selectedDateStr) {
+      const form = document.getElementById('item-form');
+      form.reset();
+      document.getElementById('item-id').value = existing ? existing.id : '';
+      document.getElementById('item-modal-title').textContent = existing ? 'Edit Item' : 'Add Chore or Event';
+      document.getElementById('item-title').value = existing ? existing.title : '';
+      document.getElementById('item-stars').value = existing ? (existing.stars || 1) : 1;
+      document.getElementById('item-date').value = existing ? existing.startDate : defaultDateStr;
+      document.getElementById('item-recurrence').value = existing ? (existing.recurrence || 'none') : 'daily';
+      document.getElementById('item-notes').value = existing ? (existing.notes || '') : '';
+      document.getElementById('item-start-time').value = existing ? (existing.startTime || '') : '16:30';
+      document.getElementById('item-end-time').value = existing ? (existing.endTime || '') : '17:30';
+
+      const type = existing ? (existing.type || 'chore') : 'chore';
+      form.querySelector(`input[name="item-type"][value="${type}"]`).checked = true;
+      toggleItemTypeFields(type);
+
+      selectIconInForm(existing ? (existing.icon || 'star') : (type === 'event' ? 'karate' : 'bed'));
+
+      const assignee = existing ? existing.assignee : (state.filter === 'all' ? 'both' : state.filter);
+      const aRadio = form.querySelector(`input[name="item-assignee"][value="${assignee}"]`);
+      if (aRadio) aRadio.checked = true;
+
+      const recVal = document.getElementById('item-recurrence').value;
+      document.getElementById('weekly-days-wrapper').classList.toggle('hidden', recVal !== 'weekly');
+      const wDays = existing && Array.isArray(existing.weeklyDays) ? existing.weeklyDays : [parseDateStr(defaultDateStr).getDay()];
+      form.querySelectorAll('.weekly-day-cb').forEach(cb => cb.checked = wDays.includes(Number(cb.value)));
+
+      document.getElementById('item-modal').classList.remove('hidden');
+    }
+
+    function toggleItemTypeFields(type) {
+      const isEvent = type === 'event';
+      const timeWrap = document.getElementById('event-time-wrapper');
+      timeWrap.classList.toggle('hidden', !isEvent);
+      timeWrap.classList.toggle('grid', isEvent);
+      document.getElementById('chore-stars-wrapper').classList.toggle('hidden', isEvent);
+    }
+
+    function openDeleteConfirm(item, dateStr) {
+      const isRecurring = item.recurrence && item.recurrence !== 'none';
+      document.getElementById('confirm-title').textContent = `Delete ${(item.type || 'chore') === 'event' ? 'Event' : 'Chore'}?`;
+      document.getElementById('confirm-subtitle').textContent = item.title;
+
+      const singleBtn = document.getElementById('btn-confirm-single');
+      const primaryBtn = document.getElementById('btn-confirm-primary');
+      if (isRecurring) {
+        singleBtn.classList.remove('hidden');
+        document.getElementById('confirm-single-date').textContent = dateStr;
+        primaryBtn.textContent = 'Delete Entire Series';
+      } else {
+        singleBtn.classList.add('hidden');
+        primaryBtn.textContent = 'Delete';
+      }
+
+      state.confirmAction = { type: 'deleteItem', item, dateStr };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function updateParentModeUI() {
+      const banner = document.getElementById('parent-banner');
+      const addBtn = document.getElementById('btn-header-add');
+      const logBtn = document.getElementById('btn-event-log');
+      const modeBtn = document.getElementById('btn-parent-mode');
+      const modeLabel = document.getElementById('parent-mode-label');
+
+      banner.classList.toggle('hidden', !state.parentMode);
+      addBtn.classList.toggle('hidden', !state.parentMode);
+      addBtn.classList.toggle('inline-flex', state.parentMode);
+      logBtn.classList.toggle('hidden', !state.parentMode);
+      logBtn.classList.toggle('inline-flex', state.parentMode);
+
+      if (state.parentMode) {
+        modeBtn.classList.add('border-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-950/60', 'text-indigo-700', 'dark:text-indigo-300');
+        modeLabel.textContent = state.activeParent;
+        document.getElementById('active-parent-name').textContent = state.activeParent;
+        document.getElementById('parent-avatar').textContent = state.activeParent[0];
+        document.getElementById('btn-switch-parent').textContent = `Switch to ${state.activeParent === 'Mom' ? 'Dad' : 'Mom'}`;
+      } else {
+        modeBtn.classList.remove('border-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-950/60', 'text-indigo-700', 'dark:text-indigo-300');
+        modeLabel.textContent = 'Parent';
+      }
+      renderAll();
+    }
+
+    function openSettingsModal() {
+      document.getElementById('settings-room-code').value = state.roomCode;
+      document.getElementById('settings-pin-toggle').checked = state.pinRequired;
+      document.getElementById('settings-new-pin').value = '';
+      document.getElementById('settings-custom-firebase').value = state.customFirebaseConfig || '';
+      applyTheme();
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 9. EVENT LISTENERS
+    // =========================================================================
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.onclick = () => { state.view = btn.dataset.view; renderAll(); };
+    });
+
+    document.getElementById('btn-prev').onclick = () => {
+      if (state.view === 'month') {
+        state.currentMonth--;
+        if (state.currentMonth < 0) { state.currentMonth = 11; state.currentYear--; }
+      } else {
+        const d = parseDateStr(state.selectedDateStr);
+        d.setDate(d.getDate() - (state.view === 'week' ? 7 : 1));
+        state.selectedDateStr = formatDateStr(d);
+        state.currentYear = d.getFullYear();
+        state.currentMonth = d.getMonth();
+      }
+      renderAll();
+    };
+
+    document.getElementById('btn-next').onclick = () => {
+      if (state.view === 'month') {
+        state.currentMonth++;
+        if (state.currentMonth > 11) { state.currentMonth = 0; state.currentYear++; }
+      } else {
+        const d = parseDateStr(state.selectedDateStr);
+        d.setDate(d.getDate() + (state.view === 'week' ? 7 : 1));
+        state.selectedDateStr = formatDateStr(d);
+        state.currentYear = d.getFullYear();
+        state.currentMonth = d.getMonth();
+      }
+      renderAll();
+    };
+
+    document.getElementById('btn-today').onclick = () => {
+      const now = new Date();
+      state.currentYear = now.getFullYear();
+      state.currentMonth = now.getMonth();
+      state.selectedDateStr = formatDateStr(now);
+      renderAll();
+    };
+
+    document.getElementById('btn-theme-toggle').onclick = () => {
+      const order = ['auto', 'day', 'night'];
+      state.themeMode = order[(order.indexOf(state.themeMode) + 1) % order.length];
+      applyTheme();
+      safeWriteCache();
+      showToast(`Theme: ${state.themeMode === 'auto' ? 'Auto (18:00–06:00 Night)' : state.themeMode === 'night' ? 'Night Mode' : 'Day Mode'}`);
+    };
+
+    document.querySelectorAll('.settings-theme-btn').forEach(btn => {
+      btn.onclick = () => { state.themeMode = btn.dataset.setTheme; applyTheme(); safeWriteCache(); };
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.filter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          const active = b.dataset.filter === state.filter;
+          if (active) {
+            b.className = `filter-btn flex-1 min-w-[62px] flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-xs font-bold transition shadow-sm ${
+              state.filter === 'javi' ? 'bg-javi-600 text-white' :
+              state.filter === 'zeke' ? 'bg-zeke-600 text-white' :
+              state.filter === 'mom' ? 'bg-pink-600 text-white' :
+              state.filter === 'dad' ? 'bg-sky-600 text-white' :
+              'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
+            }`;
+          } else {
+            b.className = 'filter-btn flex-1 min-w-[62px] flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-xs font-bold transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700';
+          }
+        });
+        renderAll();
+      };
+    });
+
+    document.querySelectorAll('.type-filter-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.typeFilter = btn.dataset.type;
+        document.querySelectorAll('.type-filter-btn').forEach(b => {
+          const active = b.dataset.type === state.typeFilter;
+          b.className = active
+            ? 'type-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition'
+            : 'type-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 transition';
+        });
+        renderAll();
+      };
+    });
+
+    document.getElementById('btn-parent-mode').onclick = () => {
+      if (state.parentMode) { state.parentMode = false; updateParentModeUI(); return; }
+      document.getElementById('parent-pin-input').value = '';
+      document.getElementById('pin-error-msg').classList.add('hidden');
+      document.getElementById('pin-input-section').classList.toggle('hidden', !state.pinRequired);
+      document.getElementById('parent-modal').classList.remove('hidden');
+      if (state.pinRequired) setTimeout(() => document.getElementById('parent-pin-input').focus(), 100);
+    };
+
+    document.querySelectorAll('.parent-choice-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.selectedParentInModal = btn.dataset.parent;
+        document.querySelectorAll('.parent-choice-btn').forEach(b => {
+          const sel = b.dataset.parent === state.selectedParentInModal;
+          b.className = sel
+            ? 'parent-choice-btn py-3 rounded-xl border-2 border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold text-sm transition'
+            : 'parent-choice-btn py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition';
+        });
+      };
+    });
+
+    document.getElementById('btn-confirm-parent').onclick = () => {
+      if (state.pinRequired && document.getElementById('parent-pin-input').value.trim() !== state.parentPin) {
+        document.getElementById('pin-error-msg').classList.remove('hidden');
+        return;
+      }
+      state.activeParent = state.selectedParentInModal;
+      state.parentMode = true;
+      document.getElementById('parent-modal').classList.add('hidden');
+      updateParentModeUI();
+      showToast(`Unlocked Parent Mode (${state.activeParent})`);
+    };
+
+    document.getElementById('btn-switch-parent').onclick = () => {
+      state.activeParent = state.activeParent === 'Mom' ? 'Dad' : 'Mom';
+      updateParentModeUI();
+      showToast(`Switched to ${state.activeParent}`);
+    };
+    document.getElementById('btn-exit-parent').onclick = () => { state.parentMode = false; updateParentModeUI(); };
+
+    document.getElementById('btn-header-add').onclick = () => openItemModal(null, state.selectedDateStr);
+    document.getElementById('btn-day-add-item').onclick = () => openItemModal(null, state.selectedDateStr);
+    document.querySelectorAll('input[name="item-type"]').forEach(r => {
+      r.onchange = (e) => toggleItemTypeFields(e.target.value);
+    });
+    document.getElementById('item-recurrence').onchange = (e) => {
+      document.getElementById('weekly-days-wrapper').classList.toggle('hidden', e.target.value !== 'weekly');
+    };
+
+    document.getElementById('item-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('item-id').value || null;
+      const type = document.querySelector('input[name="item-type"]:checked').value;
+      const title = document.getElementById('item-title').value.trim();
+      if (!title) return;
+
+      const stars = Math.max(1, parseInt(document.getElementById('item-stars').value, 10) || 1);
+      const icon = document.getElementById('item-icon').value || 'star';
+      const assignee = document.querySelector('input[name="item-assignee"]:checked').value;
+      const startDate = document.getElementById('item-date').value;
+      const recurrence = document.getElementById('item-recurrence').value;
+      const notes = document.getElementById('item-notes').value.trim();
+      const weeklyDays = Array.from(document.querySelectorAll('.weekly-day-cb:checked')).map(cb => Number(cb.value));
+      const startTime = type === 'event' ? document.getElementById('item-start-time').value : '';
+      const endTime = type === 'event' ? document.getElementById('item-end-time').value : '';
+
+      await saveItemToCloud({ type, title, stars, icon, assignee, startDate, recurrence, weeklyDays, notes, startTime, endTime }, id);
+      document.getElementById('item-modal').classList.add('hidden');
+    };
+
+    document.getElementById('btn-event-log').onclick = () => {
+      if (!state.parentMode) return;
+      renderEventLog();
+      document.getElementById('log-modal').classList.remove('hidden');
+    };
+    document.getElementById('log-filter-action').onchange = renderEventLog;
+    document.getElementById('log-filter-actor').onchange = renderEventLog;
+    document.getElementById('btn-clear-log-prompt').onclick = () => {
+      document.getElementById('confirm-title').textContent = 'Clear Activity Log?';
+      document.getElementById('confirm-subtitle').textContent = 'This will permanently erase all log entries for this room.';
+      document.getElementById('btn-confirm-single').classList.add('hidden');
+      document.getElementById('btn-confirm-primary').textContent = 'Clear All Logs';
+      state.confirmAction = { type: 'clearLogs' };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    };
+
+    document.getElementById('btn-confirm-single').onclick = async () => {
+      if (state.confirmAction?.type === 'deleteItem') {
+        await deleteItemFromCloud(state.confirmAction.item, state.confirmAction.dateStr, true);
+      }
+      document.getElementById('confirm-modal').classList.add('hidden');
+    };
+    document.getElementById('btn-confirm-primary').onclick = async () => {
+      if (state.confirmAction?.type === 'deleteItem') {
+        await deleteItemFromCloud(state.confirmAction.item, state.confirmAction.dateStr, false);
+      } else if (state.confirmAction?.type === 'clearLogs') {
+        await clearAllLogs();
+      }
+      document.getElementById('confirm-modal').classList.add('hidden');
+    };
+
+    // Settings & Sync Listeners
+    document.getElementById('btn-settings').onclick = openSettingsModal;
+    document.getElementById('sync-badge').onclick = openSettingsModal;
+    document.getElementById('btn-retry-sync').onclick = () => initCloudSync();
+
+    document.getElementById('btn-copy-room').onclick = () => {
+      const input = document.getElementById('settings-room-code');
+      input.select();
+      try { document.execCommand('copy'); showToast('Room code copied!'); } catch { showToast('Copy failed'); }
+    };
+
+    document.getElementById('btn-save-room').onclick = () => {
+      const code = document.getElementById('settings-room-code').value.trim().toUpperCase();
+      if (!code) return;
+      state.roomCode = code;
+      applyRoomFilter();
+      safeWriteCache();
+      renderAll();
+      if (state.cloudSource === 'custom') initCloudSync();
+      document.getElementById('settings-modal').classList.add('hidden');
+      showToast(`Switched to Room: ${code}`);
+    };
+
+    document.getElementById('settings-pin-toggle').onchange = (e) => {
+      state.pinRequired = e.target.checked;
+      safeWriteCache();
+      showToast(state.pinRequired ? 'Parent PIN enabled' : 'Parent PIN disabled');
+    };
+
+    document.getElementById('btn-save-pin').onclick = () => {
+      const np = document.getElementById('settings-new-pin').value.trim();
+      if (!/^\d{4}$/.test(np)) { showToast('Please enter a 4-digit number.'); return; }
+      state.parentPin = np;
+      safeWriteCache();
+      document.getElementById('settings-new-pin').value = '';
+      showToast('Parent PIN updated!');
+    };
+
+    document.getElementById('btn-export-json').onclick = () => {
+      const dataStr = JSON.stringify({
+        roomCode: state.roomCode,
+        allItemsRaw: state.allItemsRaw,
+        allCompletionsRaw: state.allCompletionsRaw,
+        allLogsRaw: state.allLogsRaw,
+      }, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `family-calendar-${state.roomCode.toLowerCase()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON exported!');
+    };
+
+    document.getElementById('input-import-json').onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (Array.isArray(parsed.allItemsRaw)) state.allItemsRaw = parsed.allItemsRaw;
+          if (Array.isArray(parsed.allCompletionsRaw)) state.allCompletionsRaw = parsed.allCompletionsRaw;
+          if (Array.isArray(parsed.allLogsRaw)) state.allLogsRaw = parsed.allLogsRaw;
+          if (parsed.roomCode) state.roomCode = parsed.roomCode;
+          applyRoomFilter();
+          safeWriteCache();
+          renderAll();
+          showToast('Backup restored!');
+        } catch {
+          showToast('Invalid JSON backup file.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    };
+
+    document.getElementById('btn-save-custom-firebase').onclick = () => {
+      const raw = document.getElementById('settings-custom-firebase').value.trim();
+      if (!raw) {
+        state.customFirebaseConfig = '';
+        safeWriteCache();
+        initCloudSync();
+        showToast('Saved config cleared.');
+        return;
+      }
+      const parsed = parseFirebaseConfigInput(raw);
+      if (!parsed) {
+        showToast('Could not find apiKey & projectId. Please paste your Firebase config.');
+        return;
+      }
+      state.customFirebaseConfig = JSON.stringify(parsed, null, 2);
+      document.getElementById('settings-custom-firebase').value = state.customFirebaseConfig;
+      safeWriteCache();
+      initCloudSync();
+      showToast('Firebase config saved! Connecting...');
+    };
+
+    document.getElementById('btn-copy-quick-link').onclick = () => {
+      const resolved = resolveFirebaseConfig();
+      const cfg = resolved.config;
+      if (!cfg || !cfg.apiKey || !cfg.projectId) {
+        showToast('Save a Firebase config first to create a Quick-Connect Link.');
+        return;
+      }
+      try {
+        const payload = { config: cfg, roomCode: state.roomCode.toUpperCase() };
+        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+        const baseUrl = window.location.origin + window.location.pathname;
+        const shareUrl = `${baseUrl}#sync=${encoded}`;
+        const tmp = document.createElement('textarea');
+        tmp.value = shareUrl;
+        tmp.style.position = 'fixed';
+        tmp.style.opacity = '0';
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+        showToast('Quick-Connect Link copied! Open it on your phone.');
+      } catch {
+        showToast('Could not copy link.');
+      }
+    };
+
+    document.getElementById('btn-reset-firebase').onclick = () => {
+      state.customFirebaseConfig = '';
+      document.getElementById('settings-custom-firebase').value = '';
+      safeWriteCache();
+      initCloudSync();
+      showToast('Saved Firebase config reset.');
+    };
+
+    document.getElementById('btn-seed-items').onclick = async () => {
+      await seedStarterItems(!state.cloudConnected);
+      document.getElementById('settings-modal').classList.add('hidden');
+      showToast('Sample chores & events added!');
+    };
+
+    // Close Modals
+    [
+      ['btn-close-day-modal', 'day-modal'],
+      ['btn-close-item-modal', 'item-modal'],
+      ['btn-cancel-item', 'item-modal'],
+      ['btn-close-parent-modal', 'parent-modal'],
+      ['btn-close-log-modal', 'log-modal'],
+      ['btn-confirm-cancel', 'confirm-modal'],
+      ['btn-close-settings', 'settings-modal'],
+    ].forEach(([b, m]) => document.getElementById(b).onclick = () => document.getElementById(m).classList.add('hidden'));
+
+    ['day-modal', 'item-modal', 'parent-modal', 'log-modal', 'confirm-modal', 'settings-modal'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('click', (e) => { if (e.target === el) el.classList.add('hidden'); });
+    });
+
+    // =========================================================================
+    // 10. TOAST & CONFETTI CELEBRATION
+    // =========================================================================
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-lg text-center modal-sheet';
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2500);
+    }
+
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const ctx = confettiCanvas.getContext('2d');
+    let particles = [], animId = null;
+    function resizeConfetti() { confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function triggerConfetti(count = 30) {
+      const colors = ['#10B981', '#3B82F6', '#F59E0B', '#EC4899', '#8B5CF6', '#14B8A6'];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: window.innerWidth * (0.2 + Math.random() * 0.6),
+          y: window.innerHeight * 0.45,
+          vx: (Math.random() - 0.5) * 12,
+          vy: (Math.random() - 0.9) * 14 - 3,
+          size: 5 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          life: 1,
+        });
+      }
+      if (!animId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles = particles.filter(p => p.life > 0);
+      for (const p of particles) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.rot += p.vRot; p.life -= 0.016;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65); ctx.restore();
+      }
+      animId = particles.length > 0 ? requestAnimationFrame(animateConfetti) : null;
+    }
+
+    // =========================================================================
+    // 11. INSTANT STARTUP (RENDER IMMEDIATELY, THEN CONNECT CLOUD IN BACKGROUND)
+    // =========================================================================
+    importQuickConnectFromHash();
+    applyTheme();
+    applyRoomFilter();
+    if (state.items.length === 0) {
+      seedStarterItems(true);
+    } else {
+      renderAll();
+    }
+    initCloudSync();
+  </script>
+</body>
+</html>
