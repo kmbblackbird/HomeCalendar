@@ -100,6 +100,58 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none w-[92vw] max-w-sm"></div>
 
+  <!-- ==================== GOOGLE SIGN-IN LOCK SCREEN ==================== -->
+  <div id="auth-gate" class="fixed inset-0 z-[80] bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4 transition-colors">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-8 text-center space-y-5">
+      <div class="flex items-center justify-center gap-3">
+        <div id="auth-javi-icon" class="w-12 h-12 rounded-2xl bg-javi-50 dark:bg-javi-950/60 border border-javi-200 dark:border-javi-800 p-1"></div>
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0110 0v4"/>
+          </svg>
+        </div>
+        <div id="auth-zeke-icon" class="w-12 h-12 rounded-2xl bg-zeke-50 dark:bg-zeke-950/60 border border-zeke-200 dark:border-zeke-800 p-1"></div>
+      </div>
+
+      <div class="space-y-1.5">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Family Calendar</h2>
+        <p id="auth-gate-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Sign in with an approved family Google account to view and manage chores.</p>
+      </div>
+
+      <!-- Loading State -->
+      <div id="auth-loading-box" class="py-4 flex flex-col items-center gap-2.5">
+        <div class="w-8 h-8 rounded-full border-3 border-blue-200 dark:border-slate-700 border-t-blue-600 animate-spin" style="border-width: 3px;"></div>
+        <p id="auth-loading-text" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Checking family access...</p>
+      </div>
+
+      <!-- Sign-In / Error State -->
+      <div id="auth-actions-box" class="hidden space-y-3">
+        <div id="auth-error-box" class="hidden text-left p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 space-y-1">
+          <p id="auth-error-title" class="text-xs font-extrabold text-rose-700 dark:text-rose-300 uppercase tracking-wider"></p>
+          <p id="auth-error-detail" class="text-xs text-rose-600 dark:text-rose-200 leading-relaxed"></p>
+        </div>
+
+        <button id="btn-google-signin" type="button" class="w-full py-3 px-4 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border-2 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2.5 active:scale-95 transition">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+            <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <span>Sign in with Google</span>
+        </button>
+
+        <div id="auth-denied-buttons" class="hidden grid grid-cols-2 gap-2">
+          <button id="btn-auth-switch" type="button" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold active:scale-95 transition">Switch Account</button>
+          <button id="btn-auth-retry" type="button" class="py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold active:scale-95 transition">Retry Access</button>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-slate-400 dark:text-slate-500">Protected by Firebase Google Sign-In Allowlist</p>
+    </div>
+  </div>
+
   <!-- ==================== TOP NAVIGATION HEADER ==================== -->
   <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
     <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
@@ -579,6 +631,21 @@
       </div>
       <div class="p-5 space-y-5 max-h-[82vh] overflow-y-auto">
 
+        <!-- Signed-In Family Google Account -->
+        <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">Signed-In Google Account</p>
+              <p id="settings-user-email" class="text-sm font-extrabold text-slate-900 dark:text-white truncate mt-0.5">Not signed in</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 shrink-0">Approved</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-settings-switch-account" type="button" class="py-1.5 px-3 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-slate-800 text-indigo-700 dark:text-indigo-200 text-xs font-bold transition">Switch Account</button>
+            <button id="btn-settings-signout" type="button" class="py-1.5 px-3 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-bold transition">Sign Out</button>
+          </div>
+        </div>
+
         <!-- Cloud Sync (Firebase) Setup Card -->
         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
           <div class="flex items-start justify-between gap-2">
@@ -677,7 +744,7 @@
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
@@ -828,6 +895,8 @@
     document.getElementById('card-zeke-icon').innerHTML = BEAR_SVG();
     document.getElementById('form-javi-icon').innerHTML = DRAGON_SVG();
     document.getElementById('form-zeke-icon').innerHTML = BEAR_SVG();
+    document.getElementById('auth-javi-icon').innerHTML = DRAGON_SVG();
+    document.getElementById('auth-zeke-icon').innerHTML = BEAR_SVG();
 
     // Build Icon Picker Grid
     const iconPickerGrid = document.getElementById('icon-picker-grid');
@@ -870,6 +939,7 @@
           themeMode: state.themeMode,
           pinRequired: state.pinRequired,
           parentPin: state.parentPin,
+          approvedEmail: state.approvedEmail,
           customFirebaseConfig: state.customFirebaseConfig,
           allItemsRaw: state.allItemsRaw,
           allCompletionsRaw: state.allCompletionsRaw,
@@ -904,8 +974,11 @@
       allItemsRaw: Array.isArray(cached?.allItemsRaw) ? cached.allItemsRaw : [],
       allCompletionsRaw: Array.isArray(cached?.allCompletionsRaw) ? cached.allCompletionsRaw : [],
       allLogsRaw: Array.isArray(cached?.allLogsRaw) ? cached.allLogsRaw : [],
+      auth: null,
+      authUnsub: null,
       db: null,
       user: null,
+      approvedEmail: cached?.approvedEmail || '',
       cloudConnected: false,
       cloudSource: 'none',
       activeConfig: null,
@@ -1149,50 +1222,309 @@
       };
     }
 
+    function showAuthGate({ loading = false, loadingText = 'Checking family access...', errorTitle = '', errorDetail = '', showDeniedButtons = false, showSignInButton = true } = {}) {
+      const gate = document.getElementById('auth-gate');
+      const loadBox = document.getElementById('auth-loading-box');
+      const loadTxt = document.getElementById('auth-loading-text');
+      const actionsBox = document.getElementById('auth-actions-box');
+      const errBox = document.getElementById('auth-error-box');
+      const errTitle = document.getElementById('auth-error-title');
+      const errDetail = document.getElementById('auth-error-detail');
+      const googleBtn = document.getElementById('btn-google-signin');
+      const deniedBtns = document.getElementById('auth-denied-buttons');
+
+      gate.classList.remove('hidden');
+      loadBox.classList.toggle('hidden', !loading);
+      loadTxt.textContent = loadingText;
+      actionsBox.classList.toggle('hidden', loading);
+
+      if (errorTitle || errorDetail) {
+        errBox.classList.remove('hidden');
+        errTitle.textContent = errorTitle;
+        errDetail.textContent = errorDetail;
+      } else {
+        errBox.classList.add('hidden');
+      }
+
+      googleBtn.classList.toggle('hidden', !showSignInButton);
+      deniedBtns.classList.toggle('hidden', !showDeniedButtons);
+    }
+
+    function hideAuthGate() {
+      document.getElementById('auth-gate').classList.add('hidden');
+    }
+
+    function updateAccountDisplay() {
+      const emailEl = document.getElementById('settings-user-email');
+      if (emailEl) {
+        emailEl.textContent = state.user?.email || (state.cloudSource === 'preview' ? 'Preview Session' : 'Not signed in');
+      }
+    }
+
+    function clearSensitiveLocalData() {
+      state.items = [];
+      state.completions = {};
+      state.logs = [];
+      state.allItemsRaw = [];
+      state.allCompletionsRaw = [];
+      state.allLogsRaw = [];
+      state.approvedEmail = '';
+      state.parentMode = false;
+      try {
+        window.localStorage.setItem(CACHE_KEY, JSON.stringify({
+          roomCode: state.roomCode,
+          themeMode: state.themeMode,
+          customFirebaseConfig: state.customFirebaseConfig,
+        }));
+      } catch {}
+    }
+
     function getFriendlyCloudError(err) {
       const code = err?.code || '';
       const msg = String(err?.message || '');
       if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') {
-        return 'Auth Error: Enable Anonymous Sign-In in Firebase';
+        return 'Auth Error: Enable Google Sign-In in Firebase Authentication';
       }
       if (code === 'auth/unauthorized-domain') {
-        return 'Auth Error: Add this site domain to Firebase Authorized Domains';
+        return `Auth Error: Add "${window.location.hostname}" to Firebase Authorized Domains`;
+      }
+      if (code === 'auth/popup-blocked') {
+        return 'Pop-up was blocked by your browser. Please allow pop-ups and try again.';
+      }
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        return 'Sign-in was canceled. Tap Sign in with Google to try again.';
       }
       if (code === 'permission-denied' || msg.includes('Missing or insufficient permissions')) {
-        return 'Permission Error: Update Firestore Rules';
+        return 'Access Denied: This Google account is not on the family allowlist';
       }
       if (code === 'auth/invalid-api-key') {
         return 'Config Error: Invalid Firebase API Key';
       }
-      return `Local Mode (${code || 'Cloud offline'})`;
+      return `Connection Error (${code || 'Cloud offline'})`;
     }
 
-    async function initCloudSync() {
-      // Clean up previous listeners if retrying or switching rooms
+    function detachFirestoreListeners() {
       state.unsubs.forEach(fn => { try { fn(); } catch {} });
       state.unsubs = [];
       state.cloudConnected = false;
+    }
+
+    async function handleGoogleSignIn(forceSwitch = false) {
+      if (!state.auth) {
+        await initCloudSync();
+        if (!state.auth) return;
+      }
+      showAuthGate({ loading: true, loadingText: 'Opening Google Sign-In...' });
+      try {
+        if (forceSwitch && state.auth.currentUser) {
+          detachFirestoreListeners();
+          await signOut(state.auth);
+        }
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        await signInWithPopup(state.auth, provider);
+        // onAuthStateChanged will attach Firestore listeners and verify allowlist access
+      } catch (err) {
+        console.warn('Google sign-in error:', err);
+        showAuthGate({
+          loading: false,
+          errorTitle: err?.code === 'auth/popup-closed-by-user' ? 'Sign-In Canceled' : 'Sign-In Error',
+          errorDetail: getFriendlyCloudError(err),
+          showSignInButton: true,
+          showDeniedButtons: false,
+        });
+      }
+    }
+
+    async function handleSignOut() {
+      detachFirestoreListeners();
+      clearSensitiveLocalData();
+      document.getElementById('settings-modal').classList.add('hidden');
+      updateParentModeUI();
+      if (state.auth) {
+        try { await signOut(state.auth); } catch {}
+      }
+      state.user = null;
+      updateAccountDisplay();
+      updateSyncBadge('local', 'Signed Out', 'Signed out — Sign in with Google to sync');
+      showAuthGate({ loading: false, showSignInButton: true });
+      showToast('Signed out.');
+    }
+
+    function attachFirestoreListeners(resolvedConfig) {
+      detachFirestoreListeners();
+      updateSyncBadge('connecting', 'Syncing...');
+
+      const { itemsCol, compsCol, logsCol, settingsDoc } = getCloudCollections();
+      const projectLabel = `Live Cloud Sync (${state.user?.email || resolvedConfig.projectId})`;
+      const activeRoom = state.roomCode.toUpperCase();
+      let initialItemsChecked = false;
+      let settled = false;
+
+      // 6-second watchdog if device is temporarily offline after having already been approved
+      const watchdog = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          state.cloudConnected = false;
+          const userEmail = (state.user?.email || '').toLowerCase();
+          if (userEmail && state.approvedEmail && state.approvedEmail.toLowerCase() === userEmail) {
+            hideAuthGate();
+            applyRoomFilter();
+            renderAll();
+            updateSyncBadge('local', 'Offline (Cached)', 'Offline — Showing cached family calendar');
+          } else {
+            showAuthGate({
+              loading: false,
+              errorTitle: 'Could Not Connect',
+              errorDetail: 'Timed out connecting to Firebase. Check your internet connection or Firestore rules and tap Retry.',
+              showSignInButton: false,
+              showDeniedButtons: true,
+            });
+            updateSyncBadge('local', 'Offline', 'Cloud timed out — check network/rules');
+          }
+        }
+      }, 6000);
+
+      const handleSnapshotError = (err) => {
+        console.warn('Firestore snapshot error:', err);
+        clearTimeout(watchdog);
+        settled = true;
+        detachFirestoreListeners();
+
+        const code = err?.code || '';
+        const msg = String(err?.message || '');
+        const isDenied = code === 'permission-denied' || msg.includes('Missing or insufficient permissions');
+
+        if (isDenied) {
+          clearSensitiveLocalData();
+          updateParentModeUI();
+          const email = state.user?.email || 'your account';
+          updateSyncBadge('local', 'Access Denied', `Blocked: ${email} is not on the allowlist`);
+          showAuthGate({
+            loading: false,
+            errorTitle: 'Access Denied',
+            errorDetail: `Signed in as ${email}, which is not on the approved family allowlist in Firestore Rules. Switch to an approved family Gmail account or add this email to your Firestore Rules.`,
+            showSignInButton: false,
+            showDeniedButtons: true,
+          });
+        } else {
+          updateSyncBadge('local', 'Sync Error', getFriendlyCloudError(err));
+          showAuthGate({
+            loading: false,
+            errorTitle: 'Connection Error',
+            errorDetail: getFriendlyCloudError(err),
+            showSignInButton: false,
+            showDeniedButtons: true,
+          });
+        }
+      };
+
+      const unsubItems = onSnapshot(itemsCol, async (snap) => {
+        clearTimeout(watchdog);
+        settled = true;
+        state.cloudConnected = true;
+        if (state.user?.email) state.approvedEmail = state.user.email.toLowerCase();
+        hideAuthGate();
+        updateAccountDisplay();
+        updateSyncBadge('live', 'Cloud Synced', projectLabel);
+
+        const cloudItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const otherRooms = state.cloudSource === 'custom'
+          ? state.allItemsRaw.filter(c => (c.roomCode || 'BARNETT-FAMILY').toUpperCase() !== activeRoom)
+          : [];
+
+        if (cloudItems.length > 0) {
+          initialItemsChecked = true;
+          state.allItemsRaw = [...otherRooms, ...cloudItems];
+          applyRoomFilter();
+          safeWriteCache();
+          renderAll();
+        } else if (!initialItemsChecked) {
+          initialItemsChecked = true;
+          const hasOnlyLocalSeeds = state.items.length === 0 || state.items.every(i => String(i.id).startsWith('seed_'));
+          if (hasOnlyLocalSeeds) {
+            await seedStarterItemsToCloudSilent();
+          } else {
+            renderAll();
+          }
+        } else {
+          state.allItemsRaw = otherRooms;
+          applyRoomFilter();
+          safeWriteCache();
+          renderAll();
+        }
+      }, handleSnapshotError);
+
+      const unsubComps = onSnapshot(compsCol, (snap) => {
+        const cloudComps = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const otherRooms = state.cloudSource === 'custom'
+          ? state.allCompletionsRaw.filter(c => (c.roomCode || 'BARNETT-FAMILY').toUpperCase() !== activeRoom)
+          : [];
+        state.allCompletionsRaw = [...otherRooms, ...cloudComps];
+        applyRoomFilter();
+        safeWriteCache();
+        renderAll();
+      }, handleSnapshotError);
+
+      const unsubLogs = onSnapshot(logsCol, (snap) => {
+        const cloudLogs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const otherRooms = state.cloudSource === 'custom'
+          ? state.allLogsRaw.filter(l => (l.roomCode || 'BARNETT-FAMILY').toUpperCase() !== activeRoom)
+          : [];
+        state.allLogsRaw = [...otherRooms, ...cloudLogs];
+        applyRoomFilter();
+        safeWriteCache();
+        if (!document.getElementById('log-modal').classList.contains('hidden')) {
+          renderEventLog();
+        }
+      }, handleSnapshotError);
+
+      let initialSettingsChecked = false;
+      const unsubSettings = onSnapshot(settingsDoc(), async (snap) => {
+        if (snap.exists()) {
+          initialSettingsChecked = true;
+          const data = snap.data();
+          if (typeof data.parentPin === 'string' && /^\d{4}$/.test(data.parentPin)) {
+            state.parentPin = data.parentPin;
+          }
+          if (typeof data.pinRequired === 'boolean') {
+            state.pinRequired = data.pinRequired;
+          }
+          safeWriteCache();
+          if (!document.getElementById('settings-modal').classList.contains('hidden')) {
+            document.getElementById('settings-pin-toggle').checked = state.pinRequired;
+          }
+          updatePinHint();
+        } else if (!initialSettingsChecked) {
+          initialSettingsChecked = true;
+          if (state.parentPin !== '1234' || state.pinRequired === false) {
+            await saveSettingsToCloud();
+          }
+        }
+      }, handleSnapshotError);
+
+      state.unsubs.push(unsubItems, unsubComps, unsubLogs, unsubSettings);
+    }
+
+    async function initCloudSync() {
+      detachFirestoreListeners();
+      if (state.authUnsub) {
+        try { state.authUnsub(); } catch {}
+        state.authUnsub = null;
+      }
 
       const resolved = resolveFirebaseConfig();
       state.cloudSource = resolved.source;
       state.activeConfig = resolved.config;
 
       if (!resolved.config) {
+        hideAuthGate();
         updateSyncBadge('local', 'Local Mode • Setup Sync', 'Local Mode (No Firebase config set)');
+        applyRoomFilter();
+        if (state.items.length === 0) seedStarterItems(true);
+        else renderAll();
         return;
       }
-
-      updateSyncBadge('connecting', 'Syncing...');
-
-      // 5-second watchdog timeout so the app NEVER hangs on Connecting
-      let settled = false;
-      const watchdog = setTimeout(() => {
-        if (!settled) {
-          settled = true;
-          state.cloudConnected = false;
-          updateSyncBadge('local', 'Local Mode • Setup Sync', 'Local Mode (Cloud timed out — check network/config)');
-        }
-      }, 5000);
 
       try {
         const appName = `fc_${resolved.config.projectId}_${String(resolved.config.apiKey).slice(-6)}`;
@@ -1200,125 +1532,40 @@
         const app = existingApp || initializeApp(resolved.config, appName);
         const auth = getAuth(app);
         const db = getFirestore(app);
+        state.auth = auth;
         state.db = db;
 
         if (resolved.source === 'preview' && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           const cred = await signInWithCustomToken(auth, __initial_auth_token);
           state.user = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          state.user = cred.user;
-        }
-
-        if (!state.user) {
-          clearTimeout(watchdog);
-          settled = true;
-          updateSyncBadge('local', 'Local Mode • Setup Sync', 'Auth Error: Anonymous sign-in unavailable');
+          attachFirestoreListeners(resolved.config);
           return;
         }
 
-        const { itemsCol, compsCol, logsCol, settingsDoc } = getCloudCollections();
-        const projectLabel = `Live Cloud Sync (Project: ${resolved.config.projectId})`;
-        const activeRoom = state.roomCode.toUpperCase();
-        let initialItemsChecked = false;
+        // Custom / GitHub Pages hosting: require approved Google Sign-In
+        showAuthGate({ loading: true, loadingText: 'Checking your Google account...' });
 
-        const handleSnapshotError = (err) => {
-          console.warn('Firestore snapshot fallback to Local Mode:', err);
-          clearTimeout(watchdog);
-          settled = true;
-          state.cloudConnected = false;
-          updateSyncBadge('local', 'Local Mode • Setup Sync', getFriendlyCloudError(err));
-        };
-
-        const unsubItems = onSnapshot(itemsCol, async (snap) => {
-          clearTimeout(watchdog);
-          settled = true;
-          state.cloudConnected = true;
-          updateSyncBadge('live', 'Cloud Synced', projectLabel);
-
-          const cloudItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          const otherRooms = state.cloudSource === 'custom'
-            ? state.allItemsRaw.filter(c => (c.roomCode || 'BARNETT-FAMILY').toUpperCase() !== activeRoom)
-            : [];
-
-          if (cloudItems.length > 0) {
-            initialItemsChecked = true;
-            state.allItemsRaw = [...otherRooms, ...cloudItems];
-            applyRoomFilter();
-            safeWriteCache();
-            renderAll();
-          } else if (!initialItemsChecked) {
-            initialItemsChecked = true;
-            // Brand-new empty cloud room: seed starter items to Firestore so all devices share identical IDs
-            const hasOnlyLocalSeeds = state.items.length === 0 || state.items.every(i => String(i.id).startsWith('seed_'));
-            if (hasOnlyLocalSeeds) {
-              await seedStarterItemsToCloudSilent();
-            }
-          } else {
-            // Cloud room was emptied by a parent deleting all items
-            state.allItemsRaw = otherRooms;
-            applyRoomFilter();
-            safeWriteCache();
-            renderAll();
+        state.authUnsub = onAuthStateChanged(auth, (user) => {
+          state.user = user;
+          updateAccountDisplay();
+          if (!user) {
+            detachFirestoreListeners();
+            updateSyncBadge('local', 'Sign In Required', 'Sign in with an approved Google account');
+            showAuthGate({ loading: false, showSignInButton: true, showDeniedButtons: false });
+            return;
           }
-        }, handleSnapshotError);
-
-        const unsubComps = onSnapshot(compsCol, (snap) => {
-          const cloudComps = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          const otherRooms = state.cloudSource === 'custom'
-            ? state.allCompletionsRaw.filter(c => (c.roomCode || 'BARNETT-FAMILY').toUpperCase() !== activeRoom)
-            : [];
-          state.allCompletionsRaw = [...otherRooms, ...cloudComps];
-          applyRoomFilter();
-          safeWriteCache();
-          renderAll();
-        }, handleSnapshotError);
-
-        const unsubLogs = onSnapshot(logsCol, (snap) => {
-          const cloudLogs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          const otherRooms = state.cloudSource === 'custom'
-            ? state.allLogsRaw.filter(l => (l.roomCode || 'BARNETT-FAMILY').toUpperCase() !== activeRoom)
-            : [];
-          state.allLogsRaw = [...otherRooms, ...cloudLogs];
-          applyRoomFilter();
-          safeWriteCache();
-          if (!document.getElementById('log-modal').classList.contains('hidden')) {
-            renderEventLog();
-          }
-        }, handleSnapshotError);
-
-        let initialSettingsChecked = false;
-        const unsubSettings = onSnapshot(settingsDoc(), async (snap) => {
-          if (snap.exists()) {
-            initialSettingsChecked = true;
-            const data = snap.data();
-            if (typeof data.parentPin === 'string' && /^\d{4}$/.test(data.parentPin)) {
-              state.parentPin = data.parentPin;
-            }
-            if (typeof data.pinRequired === 'boolean') {
-              state.pinRequired = data.pinRequired;
-            }
-            safeWriteCache();
-            if (!document.getElementById('settings-modal').classList.contains('hidden')) {
-              document.getElementById('settings-pin-toggle').checked = state.pinRequired;
-            }
-            updatePinHint();
-          } else if (!initialSettingsChecked) {
-            initialSettingsChecked = true;
-            // If this device already changed the PIN or toggle locally before cloud settings existed, push it up once
-            if (state.parentPin !== '1234' || state.pinRequired === false) {
-              await saveSettingsToCloud();
-            }
-          }
-        }, handleSnapshotError);
-
-        state.unsubs.push(unsubItems, unsubComps, unsubLogs, unsubSettings);
+          showAuthGate({ loading: true, loadingText: `Verifying access for ${user.email || 'Google account'}...` });
+          attachFirestoreListeners(resolved.config);
+        });
       } catch (err) {
-        console.warn('Firebase init error, staying in Local Mode:', err);
-        clearTimeout(watchdog);
-        settled = true;
-        state.cloudConnected = false;
-        updateSyncBadge('local', 'Local Mode • Setup Sync', getFriendlyCloudError(err));
+        console.warn('Firebase init error:', err);
+        updateSyncBadge('local', 'Setup Error', getFriendlyCloudError(err));
+        showAuthGate({
+          loading: false,
+          errorTitle: 'Firebase Setup Error',
+          errorDetail: getFriendlyCloudError(err),
+          showSignInButton: true,
+        });
       }
     }
 
@@ -2403,6 +2650,7 @@
       document.getElementById('settings-pin-toggle').checked = state.pinRequired;
       document.getElementById('settings-new-pin').value = '';
       document.getElementById('settings-custom-firebase').value = state.customFirebaseConfig || '';
+      updateAccountDisplay();
       applyTheme();
       document.getElementById('settings-modal').classList.remove('hidden');
     }
@@ -2605,7 +2853,25 @@
     // Settings & Sync Listeners
     document.getElementById('btn-settings').onclick = openSettingsModal;
     document.getElementById('sync-badge').onclick = openSettingsModal;
-    document.getElementById('btn-retry-sync').onclick = () => initCloudSync();
+    document.getElementById('btn-retry-sync').onclick = () => {
+      if (state.user && state.activeConfig) attachFirestoreListeners(state.activeConfig);
+      else initCloudSync();
+    };
+    document.getElementById('btn-google-signin').onclick = () => handleGoogleSignIn(false);
+    document.getElementById('btn-auth-switch').onclick = () => handleGoogleSignIn(true);
+    document.getElementById('btn-auth-retry').onclick = () => {
+      if (state.user && state.activeConfig) {
+        showAuthGate({ loading: true, loadingText: `Retrying access for ${state.user.email || 'Google account'}...` });
+        attachFirestoreListeners(state.activeConfig);
+      } else {
+        initCloudSync();
+      }
+    };
+    document.getElementById('btn-settings-switch-account').onclick = () => {
+      document.getElementById('settings-modal').classList.add('hidden');
+      handleGoogleSignIn(true);
+    };
+    document.getElementById('btn-settings-signout').onclick = () => handleSignOut();
 
     async function copyTextReliable(text, okMsg) {
       try {
@@ -2642,7 +2908,8 @@
       applyRoomFilter();
       safeWriteCache();
       renderAll();
-      if (state.cloudSource !== 'none') initCloudSync();
+      if (state.user && state.activeConfig) attachFirestoreListeners(state.activeConfig);
+      else if (state.cloudSource !== 'none') initCloudSync();
       document.getElementById('settings-modal').classList.add('hidden');
       showToast(`Switched to Room: ${code}`);
     };
@@ -2847,16 +3114,10 @@
     }
 
     // =========================================================================
-    // 11. INSTANT STARTUP (RENDER IMMEDIATELY, THEN CONNECT CLOUD IN BACKGROUND)
+    // 11. STARTUP (VERIFY GOOGLE ALLOWLIST BEFORE DISPLAYING FAMILY CALENDAR)
     // =========================================================================
     importQuickConnectFromHash();
     applyTheme();
-    applyRoomFilter();
-    if (state.items.length === 0) {
-      seedStarterItems(true);
-    } else {
-      renderAll();
-    }
     initCloudSync();
   </script>
 </body>
