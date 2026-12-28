@@ -492,7 +492,7 @@
         <div id="pin-input-section">
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Enter 4-Digit Parent PIN</label>
           <input id="parent-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full text-center tracking-[0.6em] text-xl font-extrabold py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 text-center">Default PIN: <span class="font-bold text-slate-700 dark:text-slate-200">1234</span></p>
+          <p id="pin-default-hint" class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 text-center">Default PIN: <span class="font-bold text-slate-700 dark:text-slate-200">1234</span></p>
           <p id="pin-error-msg" class="hidden mt-1 text-xs font-semibold text-rose-600 dark:text-rose-400 text-center">Incorrect PIN. Please try again.</p>
         </div>
 
@@ -637,7 +637,7 @@
           <div class="flex items-center justify-between gap-3">
             <div>
               <p class="text-sm font-bold text-slate-800 dark:text-slate-100">Require Parent PIN</p>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Protects editing, deleting, and Activity Log.</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Protects editing, deleting, and Activity Log. Syncs to all devices in your Family Room.</p>
             </div>
             <label class="relative inline-flex items-center cursor-pointer shrink-0">
               <input type="checkbox" id="settings-pin-toggle" class="sr-only peer" checked />
@@ -1135,6 +1135,7 @@
           itemDoc: (id) => doc(state.db, 'artifacts', appId, 'public', 'data', 'family_items', id),
           compDoc: (id) => doc(state.db, 'artifacts', appId, 'public', 'data', 'family_completions', id),
           logDoc: (id) => doc(state.db, 'artifacts', appId, 'public', 'data', 'family_logs', id),
+          settingsDoc: () => doc(state.db, 'artifacts', appId, 'public', 'data', 'family_settings', code),
         };
       }
       return {
@@ -1144,6 +1145,7 @@
         itemDoc: (id) => doc(state.db, 'familyCalendars', code, 'items', id),
         compDoc: (id) => doc(state.db, 'familyCalendars', code, 'completions', id),
         logDoc: (id) => doc(state.db, 'familyCalendars', code, 'logs', id),
+        settingsDoc: () => doc(state.db, 'familyCalendars', code, 'settings', 'main'),
       };
     }
 
@@ -1215,7 +1217,7 @@
           return;
         }
 
-        const { itemsCol, compsCol, logsCol } = getCloudCollections();
+        const { itemsCol, compsCol, logsCol, settingsDoc } = getCloudCollections();
         const projectLabel = `Live Cloud Sync (Project: ${resolved.config.projectId})`;
         const activeRoom = state.roomCode.toUpperCase();
         let initialItemsChecked = false;
@@ -1285,7 +1287,32 @@
           }
         }, handleSnapshotError);
 
-        state.unsubs.push(unsubItems, unsubComps, unsubLogs);
+        let initialSettingsChecked = false;
+        const unsubSettings = onSnapshot(settingsDoc(), async (snap) => {
+          if (snap.exists()) {
+            initialSettingsChecked = true;
+            const data = snap.data();
+            if (typeof data.parentPin === 'string' && /^\d{4}$/.test(data.parentPin)) {
+              state.parentPin = data.parentPin;
+            }
+            if (typeof data.pinRequired === 'boolean') {
+              state.pinRequired = data.pinRequired;
+            }
+            safeWriteCache();
+            if (!document.getElementById('settings-modal').classList.contains('hidden')) {
+              document.getElementById('settings-pin-toggle').checked = state.pinRequired;
+            }
+            updatePinHint();
+          } else if (!initialSettingsChecked) {
+            initialSettingsChecked = true;
+            // If this device already changed the PIN or toggle locally before cloud settings existed, push it up once
+            if (state.parentPin !== '1234' || state.pinRequired === false) {
+              await saveSettingsToCloud();
+            }
+          }
+        }, handleSnapshotError);
+
+        state.unsubs.push(unsubItems, unsubComps, unsubLogs, unsubSettings);
       } catch (err) {
         console.warn('Firebase init error, staying in Local Mode:', err);
         clearTimeout(watchdog);
@@ -1313,6 +1340,36 @@
       state.logs = state.allLogsRaw
         .filter(l => (l.roomCode || 'BARNETT-FAMILY').toUpperCase() === code)
         .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    }
+
+    async function saveSettingsToCloud() {
+      safeWriteCache();
+      if (state.cloudConnected && state.db && state.user) {
+        try {
+          await setDoc(getCloudCollections().settingsDoc(), {
+            roomCode: state.roomCode.toUpperCase(),
+            parentPin: state.parentPin,
+            pinRequired: state.pinRequired,
+            updatedBy: state.activeParent,
+            updatedAt: Date.now(),
+          }, { merge: true });
+          return true;
+        } catch (err) {
+          console.warn('Cloud settings save error:', err);
+          return false;
+        }
+      }
+      return false;
+    }
+
+    function updatePinHint() {
+      const hint = document.getElementById('pin-default-hint');
+      if (!hint) return;
+      if (state.parentPin === '1234') {
+        hint.innerHTML = 'Default PIN: <span class="font-bold text-slate-700 dark:text-slate-200">1234</span>';
+      } else {
+        hint.textContent = 'Enter your custom 4-digit Parent PIN.';
+      }
     }
 
     // =========================================================================
@@ -2444,6 +2501,7 @@
       document.getElementById('parent-pin-input').value = '';
       document.getElementById('pin-error-msg').classList.add('hidden');
       document.getElementById('pin-input-section').classList.toggle('hidden', !state.pinRequired);
+      updatePinHint();
       document.getElementById('parent-modal').classList.remove('hidden');
       if (state.pinRequired) setTimeout(() => document.getElementById('parent-pin-input').focus(), 100);
     };
@@ -2584,29 +2642,49 @@
       applyRoomFilter();
       safeWriteCache();
       renderAll();
-      if (state.cloudSource === 'custom') initCloudSync();
+      if (state.cloudSource !== 'none') initCloudSync();
       document.getElementById('settings-modal').classList.add('hidden');
       showToast(`Switched to Room: ${code}`);
     };
 
-    document.getElementById('settings-pin-toggle').onchange = (e) => {
+    document.getElementById('settings-pin-toggle').onchange = async (e) => {
       state.pinRequired = e.target.checked;
-      safeWriteCache();
-      showToast(state.pinRequired ? 'Parent PIN enabled' : 'Parent PIN disabled');
+      const synced = await saveSettingsToCloud();
+      showToast(
+        state.pinRequired
+          ? (synced ? 'Parent PIN enabled & synced!' : 'Parent PIN enabled (local)')
+          : (synced ? 'Parent PIN disabled & synced!' : 'Parent PIN disabled (local)')
+      );
     };
 
-    document.getElementById('btn-save-pin').onclick = () => {
+    document.getElementById('settings-new-pin').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btn-save-pin').click(); }
+    });
+
+    document.getElementById('btn-save-pin').onclick = async () => {
       const np = document.getElementById('settings-new-pin').value.trim();
       if (!/^\d{4}$/.test(np)) { showToast('Please enter a 4-digit number.'); return; }
       state.parentPin = np;
-      safeWriteCache();
+      updatePinHint();
       document.getElementById('settings-new-pin').value = '';
-      showToast('Parent PIN updated!');
+      const synced = await saveSettingsToCloud();
+      recordEventLog({
+        action: 'Updated Parent PIN',
+        category: 'edited',
+        actor: state.activeParent,
+        itemTitle: 'Family Settings',
+        itemType: 'chore',
+        icon: 'star',
+        targetDate: formatDateStr(new Date()),
+      });
+      showToast(synced ? 'Parent PIN updated & synced to all devices!' : 'Parent PIN updated locally.');
     };
 
     document.getElementById('btn-export-json').onclick = () => {
       const dataStr = JSON.stringify({
         roomCode: state.roomCode,
+        pinRequired: state.pinRequired,
+        parentPin: state.parentPin,
         allItemsRaw: state.allItemsRaw,
         allCompletionsRaw: state.allCompletionsRaw,
         allLogsRaw: state.allLogsRaw,
@@ -2632,8 +2710,10 @@
           if (Array.isArray(parsed.allCompletionsRaw)) state.allCompletionsRaw = parsed.allCompletionsRaw;
           if (Array.isArray(parsed.allLogsRaw)) state.allLogsRaw = parsed.allLogsRaw;
           if (parsed.roomCode) state.roomCode = parsed.roomCode;
+          if (typeof parsed.pinRequired === 'boolean') state.pinRequired = parsed.pinRequired;
+          if (typeof parsed.parentPin === 'string' && /^\d{4}$/.test(parsed.parentPin)) state.parentPin = parsed.parentPin;
           applyRoomFilter();
-          safeWriteCache();
+          saveSettingsToCloud();
           renderAll();
           showToast('Backup restored!');
         } catch {
