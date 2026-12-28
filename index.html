@@ -10,30 +10,14 @@
   <title>Family Chore &amp; Event Calendar — Mom, Dad, Javi &amp; Zeke</title>
 
   <script id="firebase-user-config">
-    // Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-const firebaseConfig = {
-  apiKey: "AIzaSyBMMQnJhnCSXX5AI7dbh96jJSDIi0UQDBc",
-  authDomain: "home-calendar-f4683.firebaseapp.com",
-  projectId: "home-calendar-f4683",
-  storageBucket: "home-calendar-f4683.firebasestorage.app",
-  messagingSenderId: "51753499018",
-  appId: "1:51753499018:web:9c8f0751f4989f29fcf073"
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
+    // Your Firebase Web App Configuration (loaded automatically on GitHub Pages / any host)
     window.CUSTOM_FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
+      apiKey: "AIzaSyBMMQnJhnCSXX5AI7dbh96jJSDIi0UQDBc",
+      authDomain: "home-calendar-f4683.firebaseapp.com",
+      projectId: "home-calendar-f4683",
+      storageBucket: "home-calendar-f4683.firebasestorage.app",
+      messagingSenderId: "51753499018",
+      appId: "1:51753499018:web:9c8f0751f4989f29fcf073"
     };
   </script>
 
@@ -1169,13 +1153,16 @@ const app = initializeApp(firebaseConfig);
       if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') {
         return 'Auth Error: Enable Anonymous Sign-In in Firebase';
       }
+      if (code === 'auth/unauthorized-domain') {
+        return 'Auth Error: Add this site domain to Firebase Authorized Domains';
+      }
       if (code === 'permission-denied' || msg.includes('Missing or insufficient permissions')) {
         return 'Permission Error: Update Firestore Rules';
       }
       if (code === 'auth/invalid-api-key') {
         return 'Config Error: Invalid Firebase API Key';
       }
-      return 'Local Mode (Cloud offline)';
+      return `Local Mode (${code || 'Cloud offline'})`;
     }
 
     async function initCloudSync() {
@@ -1195,7 +1182,7 @@ const app = initializeApp(firebaseConfig);
 
       updateSyncBadge('connecting', 'Syncing...');
 
-      // 4-second watchdog timeout so the app NEVER hangs on Connecting
+      // 5-second watchdog timeout so the app NEVER hangs on Connecting
       let settled = false;
       const watchdog = setTimeout(() => {
         if (!settled) {
@@ -1203,7 +1190,7 @@ const app = initializeApp(firebaseConfig);
           state.cloudConnected = false;
           updateSyncBadge('local', 'Local Mode • Setup Sync', 'Local Mode (Cloud timed out — check network/config)');
         }
-      }, 4000);
+      }, 5000);
 
       try {
         const appName = `fc_${resolved.config.projectId}_${String(resolved.config.apiKey).slice(-6)}`;
@@ -1230,6 +1217,8 @@ const app = initializeApp(firebaseConfig);
 
         const { itemsCol, compsCol, logsCol } = getCloudCollections();
         const projectLabel = `Live Cloud Sync (Project: ${resolved.config.projectId})`;
+        const activeRoom = state.roomCode.toUpperCase();
+        let initialItemsChecked = false;
 
         const handleSnapshotError = (err) => {
           console.warn('Firestore snapshot fallback to Local Mode:', err);
@@ -1239,32 +1228,56 @@ const app = initializeApp(firebaseConfig);
           updateSyncBadge('local', 'Local Mode • Setup Sync', getFriendlyCloudError(err));
         };
 
-        const unsubItems = onSnapshot(itemsCol, (snap) => {
+        const unsubItems = onSnapshot(itemsCol, async (snap) => {
           clearTimeout(watchdog);
           settled = true;
           state.cloudConnected = true;
           updateSyncBadge('live', 'Cloud Synced', projectLabel);
 
           const cloudItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          const otherRooms = state.cloudSource === 'custom'
+            ? state.allItemsRaw.filter(c => (c.roomCode || 'BARNETT-FAMILY').toUpperCase() !== activeRoom)
+            : [];
+
           if (cloudItems.length > 0) {
-            state.allItemsRaw = cloudItems;
+            initialItemsChecked = true;
+            state.allItemsRaw = [...otherRooms, ...cloudItems];
             applyRoomFilter();
             safeWriteCache();
             renderAll();
-          } else if (state.items.length === 0) {
-            seedStarterItems(false);
+          } else if (!initialItemsChecked) {
+            initialItemsChecked = true;
+            // Brand-new empty cloud room: seed starter items to Firestore so all devices share identical IDs
+            const hasOnlyLocalSeeds = state.items.length === 0 || state.items.every(i => String(i.id).startsWith('seed_'));
+            if (hasOnlyLocalSeeds) {
+              await seedStarterItemsToCloudSilent();
+            }
+          } else {
+            // Cloud room was emptied by a parent deleting all items
+            state.allItemsRaw = otherRooms;
+            applyRoomFilter();
+            safeWriteCache();
+            renderAll();
           }
         }, handleSnapshotError);
 
         const unsubComps = onSnapshot(compsCol, (snap) => {
-          state.allCompletionsRaw = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          const cloudComps = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          const otherRooms = state.cloudSource === 'custom'
+            ? state.allCompletionsRaw.filter(c => (c.roomCode || 'BARNETT-FAMILY').toUpperCase() !== activeRoom)
+            : [];
+          state.allCompletionsRaw = [...otherRooms, ...cloudComps];
           applyRoomFilter();
           safeWriteCache();
           renderAll();
         }, handleSnapshotError);
 
         const unsubLogs = onSnapshot(logsCol, (snap) => {
-          state.allLogsRaw = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          const cloudLogs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          const otherRooms = state.cloudSource === 'custom'
+            ? state.allLogsRaw.filter(l => (l.roomCode || 'BARNETT-FAMILY').toUpperCase() !== activeRoom)
+            : [];
+          state.allLogsRaw = [...otherRooms, ...cloudLogs];
           applyRoomFilter();
           safeWriteCache();
           if (!document.getElementById('log-modal').classList.contains('hidden')) {
@@ -1279,121 +1292,6 @@ const app = initializeApp(firebaseConfig);
         settled = true;
         state.cloudConnected = false;
         updateSyncBadge('local', 'Local Mode • Setup Sync', getFriendlyCloudError(err));
-      }
-    }
-
-    function resolveFirebaseConfig() {
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-      }
-      if (state.customFirebaseConfig && state.customFirebaseConfig.trim()) {
-        try {
-          return JSON.parse(state.customFirebaseConfig);
-        } catch {
-          return null;
-        }
-      }
-      return null;
-    }
-
-    async function initCloudSync() {
-      // Clean up previous listeners if retrying
-      state.unsubs.forEach(fn => { try { fn(); } catch {} });
-      state.unsubs = [];
-      state.cloudConnected = false;
-
-      const firebaseConfig = resolveFirebaseConfig();
-      if (!firebaseConfig) {
-        updateSyncBadge('local', 'Local Mode', 'Local Mode (Device Storage)');
-        return;
-      }
-
-      updateSyncBadge('connecting', 'Syncing...');
-
-      // 4-second watchdog timeout so the app NEVER hangs on Connecting
-      let settled = false;
-      const watchdog = setTimeout(() => {
-        if (!settled) {
-          settled = true;
-          state.cloudConnected = false;
-          updateSyncBadge('local', 'Local Mode', 'Local Mode (Cloud timed out)');
-        }
-      }, 4000);
-
-      try {
-        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        state.db = db;
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          state.user = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          state.user = cred.user;
-        }
-
-        if (!state.user) {
-          clearTimeout(watchdog);
-          settled = true;
-          updateSyncBadge('local', 'Local Mode', 'Local Mode (Auth unavailable)');
-          return;
-        }
-
-        // Flat top-level collections under artifacts/{appId}/public/data/
-        const itemsCol = collection(db, 'artifacts', appId, 'public', 'data', 'family_items');
-        const compsCol = collection(db, 'artifacts', appId, 'public', 'data', 'family_completions');
-        const logsCol = collection(db, 'artifacts', appId, 'public', 'data', 'family_logs');
-
-        const handleSnapshotError = (err) => {
-          console.warn('Firestore snapshot fallback to Local Mode:', err);
-          clearTimeout(watchdog);
-          settled = true;
-          state.cloudConnected = false;
-          updateSyncBadge('local', 'Local Mode', 'Local Mode (Cloud offline)');
-        };
-
-        const unsubItems = onSnapshot(itemsCol, (snap) => {
-          clearTimeout(watchdog);
-          settled = true;
-          state.cloudConnected = true;
-          updateSyncBadge('live', 'Cloud Live');
-
-          const cloudItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          if (cloudItems.length > 0) {
-            state.allItemsRaw = cloudItems;
-            applyRoomFilter();
-            safeWriteCache();
-            renderAll();
-          } else if (state.items.length === 0) {
-            seedStarterItems(false);
-          }
-        }, handleSnapshotError);
-
-        const unsubComps = onSnapshot(compsCol, (snap) => {
-          state.allCompletionsRaw = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          applyRoomFilter();
-          safeWriteCache();
-          renderAll();
-        }, handleSnapshotError);
-
-        const unsubLogs = onSnapshot(logsCol, (snap) => {
-          state.allLogsRaw = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          applyRoomFilter();
-          safeWriteCache();
-          if (!document.getElementById('log-modal').classList.contains('hidden')) {
-            renderEventLog();
-          }
-        }, handleSnapshotError);
-
-        state.unsubs.push(unsubItems, unsubComps, unsubLogs);
-      } catch (err) {
-        console.warn('Firebase init error, staying in Local Mode:', err);
-        clearTimeout(watchdog);
-        settled = true;
-        state.cloudConnected = false;
-        updateSyncBadge('local', 'Local Mode', 'Local Mode (Device Storage)');
       }
     }
 
@@ -1639,9 +1537,9 @@ const app = initializeApp(firebaseConfig);
       }
     }
 
-    async function seedStarterItems(localOnly = true) {
+    function getStarterTemplates() {
       const startOfMonth = formatDateStr(new Date(state.currentYear, state.currentMonth, 1));
-      const starters = [
+      return [
         { type: 'chore', title: 'Make Bed', icon: 'bed', stars: 1, assignee: 'both', startDate: startOfMonth, recurrence: 'daily', weeklyDays: [], notes: 'Pull up blanket & fluff pillow.' },
         { type: 'chore', title: 'Take a Shower', icon: 'shower', stars: 1, assignee: 'both', startDate: startOfMonth, recurrence: 'daily', weeklyDays: [], notes: 'Evening shower before bed.' },
         { type: 'chore', title: 'Scoop Cat Litter Box', icon: 'litterbox', stars: 2, assignee: 'javi', startDate: startOfMonth, recurrence: 'daily', weeklyDays: [], notes: 'Check food & water bowls too.' },
@@ -1649,19 +1547,57 @@ const app = initializeApp(firebaseConfig);
         { type: 'event', title: 'Karate Practice', icon: 'karate', stars: 1, assignee: 'javi', startDate: startOfMonth, startTime: '16:30', endTime: '17:30', recurrence: 'weekly', weeklyDays: [2, 4], notes: 'Dojo — bring belt & water bottle.' },
         { type: 'event', title: 'Swimming Lesson', icon: 'swim', stars: 1, assignee: 'zeke', startDate: startOfMonth, startTime: '17:00', endTime: '18:00', recurrence: 'weekly', weeklyDays: [1, 3], notes: 'Community Pool — pack goggles & towel.' },
       ];
+    }
 
-      for (const s of starters) {
+    async function seedStarterItemsToCloudSilent() {
+      if (!state.db || !state.user) return;
+      try {
+        const { itemsCol } = getCloudCollections();
+        const code = state.roomCode.toUpperCase();
+        const now = Date.now();
+        const starters = getStarterTemplates();
+        for (let i = 0; i < starters.length; i++) {
+          await addDoc(itemsCol, {
+            ...starters[i],
+            roomCode: code,
+            updatedBy: 'Mom',
+            updatedAt: now + i,
+            createdAt: now + i,
+            excludedDates: [],
+          });
+        }
+      } catch (err) {
+        console.warn('Silent cloud seed error:', err);
+      }
+    }
+
+    async function seedStarterItems(localOnly = true) {
+      const starters = getStarterTemplates();
+      const now = Date.now();
+      for (let i = 0; i < starters.length; i++) {
+        const s = starters[i];
         if (localOnly) {
           state.allItemsRaw.push({
             id: 'seed_' + Math.random().toString(36).slice(2, 9),
             ...s,
             roomCode: state.roomCode.toUpperCase(),
             updatedBy: 'Mom',
-            createdAt: Date.now(),
+            createdAt: now + i,
             excludedDates: [],
           });
-        } else {
-          await saveItemToCloud(s);
+        } else if (state.cloudConnected && state.db && state.user) {
+          try {
+            await addDoc(getCloudCollections().itemsCol, {
+              ...s,
+              roomCode: state.roomCode.toUpperCase(),
+              updatedBy: state.activeParent,
+              updatedAt: now + i,
+              createdAt: now + i,
+              excludedDates: [],
+            });
+          } catch (err) {
+            console.warn('Cloud sample seed error:', err);
+          }
         }
       }
       if (localOnly) {
@@ -2524,6 +2460,10 @@ const app = initializeApp(firebaseConfig);
       };
     });
 
+    document.getElementById('parent-pin-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btn-confirm-parent').click(); }
+    });
+
     document.getElementById('btn-confirm-parent').onclick = () => {
       if (state.pinRequired && document.getElementById('parent-pin-input').value.trim() !== state.parentPin) {
         document.getElementById('pin-error-msg').classList.remove('hidden');
@@ -2609,10 +2549,32 @@ const app = initializeApp(firebaseConfig);
     document.getElementById('sync-badge').onclick = openSettingsModal;
     document.getElementById('btn-retry-sync').onclick = () => initCloudSync();
 
+    async function copyTextReliable(text, okMsg) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast(okMsg);
+          return;
+        }
+      } catch {}
+      try {
+        const tmp = document.createElement('textarea');
+        tmp.value = text;
+        tmp.style.position = 'fixed';
+        tmp.style.opacity = '0';
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+        showToast(okMsg);
+      } catch {
+        showToast('Could not copy to clipboard.');
+      }
+    }
+
     document.getElementById('btn-copy-room').onclick = () => {
-      const input = document.getElementById('settings-room-code');
-      input.select();
-      try { document.execCommand('copy'); showToast('Room code copied!'); } catch { showToast('Copy failed'); }
+      const code = document.getElementById('settings-room-code').value.trim().toUpperCase();
+      if (code) copyTextReliable(code, 'Room code copied!');
     };
 
     document.getElementById('btn-save-room').onclick = () => {
@@ -2715,17 +2677,9 @@ const app = initializeApp(firebaseConfig);
         const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
         const baseUrl = window.location.origin + window.location.pathname;
         const shareUrl = `${baseUrl}#sync=${encoded}`;
-        const tmp = document.createElement('textarea');
-        tmp.value = shareUrl;
-        tmp.style.position = 'fixed';
-        tmp.style.opacity = '0';
-        document.body.appendChild(tmp);
-        tmp.select();
-        document.execCommand('copy');
-        document.body.removeChild(tmp);
-        showToast('Quick-Connect Link copied! Open it on your phone.');
+        copyTextReliable(shareUrl, 'Quick-Connect Link copied! Open it on your phone.');
       } catch {
-        showToast('Could not copy link.');
+        showToast('Could not build Quick-Connect link.');
       }
     };
 
@@ -2824,6 +2778,9 @@ const app = initializeApp(firebaseConfig);
       renderAll();
     }
     initCloudSync();
+  </script>
+</body>
+</html>
   </script>
 </body>
 </html>
